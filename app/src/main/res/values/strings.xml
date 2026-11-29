@@ -486,4 +486,31 @@
     <string name="ajuste_quitar">Quitar el ajuste</string>
     <string name="ajuste_de_otra_semana">El ajuste guardado es de la semana del %1$s, pero ahora la primera con jornadas es otra: revísalo y vuelve a guardarlo.</string>
     <string name="error_mas_de_56_horas">Como mucho 56 h en una semana</string>
+    <!-- MT-61: copias de seguridad automáticas -->
+    <string name="copia_texto_copiar">Copiar la copia como texto</string>
+    <string name="copia_texto_restaurar">Restaurar desde texto copiado</string>
+    <string name="copia_texto_copiado">Copia puesta en el portapapeles: pégala en Telegram, en notas o en un correo.</string>
+    <string name="copia_auto_titulo">Copia automática</string>
+    <string name="copia_auto_apagada">Apagada. Elige una carpeta (Documentos, o una que se sincronice con tu nube) y la app guardará allí una copia cada día al salir. Se guardan las de los últimos 14 días.</string>
+    <string name="copia_auto_elegir_carpeta">Elegir carpeta para la copia automática</string>
+    <string name="copia_auto_carpeta">Carpeta: %1$s</string>
+    <string name="copia_auto_ultima">Última copia automática: %1$s,</string>
+    <string name="copia_auto_ultima_ninguna">Última copia automática: todavía ninguna.</string>
+    <string name="copia_auto_frenada">La copia automática se ha parado: ahora hay muchas menos jornadas que en la última copia, y así no se pisa una copia buena. Si has perdido datos, restaura la copia. Si los borraste tú, copia igualmente.</string>
+    <string name="copia_auto_copiar_igualmente">Copiar igualmente</string>
+    <string name="copia_auto_copiar_ahora">Copiar ahora</string>
+    <string name="copia_auto_restaurar">Restaurar una copia automática</string>
+    <string name="copia_auto_cambiar_carpeta">Cambiar de carpeta</string>
+    <string name="copia_auto_apagar">Apagar la copia automática</string>
+    <string name="copia_auto_hecha">Copia guardada en la carpeta.</string>
+    <string name="copia_auto_sin_acceso">No se pudo escribir en la carpeta. Elígela otra vez.</string>
+    <string name="copia_auto_sin_jornadas">Aún no hay jornadas que copiar.</string>
+    <string name="copia_auto_ninguna_en_carpeta">En la carpeta no hay ninguna copia automática.</string>
+    <string name="copia_auto_rota">no se puede leer</string>
+    <string name="inicio_falta_copia">Hace más de 30 días que no haces una copia de seguridad. Haz una, o enciende la copia automática.</string>
+    <string name="inicio_copia_frenada">La copia automática se ha parado: hay muchas menos jornadas que en la última copia. Si has perdido datos, restaura la copia.</string>
+    <plurals name="copia_auto_jornadas">
+        <item quantity="one">%1$d jornada</item>
+        <item quantity="other">%1$d jornadas</item>
+    </plurals>
 </resources>

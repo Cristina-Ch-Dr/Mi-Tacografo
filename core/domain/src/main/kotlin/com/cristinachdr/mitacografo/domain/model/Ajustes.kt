@@ -36,6 +36,8 @@ data class Ajustes(
     val salidasManuales: SalidasManuales? = null,
     /** Lo que ya llevaba antes de empezar a usar la app (MT-59). `null` = no se ha rellenado. */
     val ajusteSemanas: AjusteSemanas? = null,
+    /** La copia automática (MT-61). Es de este móvil: no va en la copia. */
+    val copias: EstadoCopias = EstadoCopias(),
 )
 
 /**

@@ -113,7 +113,8 @@ class CopiaDeSeguridadTest {
             assertEquals(listOf(viaje), viajesDestino.guardados)
             assertEquals(listOf(descanso), descansosDestino.guardados)
             assertEquals(listOf(gasto), gastosDestino.guardados)
-            assertEquals(ajustes, settingsDestino.actuales)
+            // Lo único que cambia es desde cuántas jornadas se mide el freno de la copia automática (MT-61).
+            assertEquals(ajustes.copy(copias = ajustes.copias.copy(jornadasUltima = 2)), settingsDestino.actuales)
             assertEquals(hora(3, 20), copia.creada)
             // La jornada en curso empezó a las 19:00: los avisos de 12 h 30… vuelven a estar programados.
             assertTrue(alarmas.programados.isNotEmpty())

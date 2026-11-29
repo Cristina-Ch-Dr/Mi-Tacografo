@@ -8,11 +8,16 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.cristinachdr.mitacografo.navigation.MiTacografoNavHost
+import com.cristinachdr.mitacografo.platform.CopiaAlSalir
 import com.cristinachdr.mitacografo.ui.theme.MiTacografoTheme
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    @Inject
+    lateinit var copiaAlSalir: CopiaAlSalir
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // Pantalla de carga con el icono y el nombre (tema Theme.MiTacografo.Arranque).
         installSplashScreen()
@@ -25,5 +30,11 @@ class MainActivity : ComponentActivity() {
                 MiTacografoNavHost()
             }
         }
+    }
+
+    /** Al salir de la app (o apagar la pantalla), la copia automática de hoy (MT-61), si está encendida. */
+    override fun onStop() {
+        super.onStop()
+        copiaAlSalir.lanzar()
     }
 }

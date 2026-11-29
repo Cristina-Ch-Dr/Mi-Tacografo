@@ -11,6 +11,7 @@ import com.cristinachdr.mitacografo.domain.model.Ajustes
 import com.cristinachdr.mitacografo.domain.model.AvisoConfig
 import com.cristinachdr.mitacografo.domain.model.ConfigSalario
 import com.cristinachdr.mitacografo.domain.model.Continente
+import com.cristinachdr.mitacografo.domain.model.EstadoCopias
 import com.cristinachdr.mitacografo.domain.model.ModoCobro
 import com.cristinachdr.mitacografo.domain.model.SalidasManuales
 import com.cristinachdr.mitacografo.domain.port.SettingsRepository
@@ -57,6 +58,21 @@ internal class DataStoreSettingsRepository
                 preferencias.guardar(Claves.SALARIO_POR_DIA, nuevos.salario.porDia.toPlainString())
                 preferencias.guardar(Claves.SALIDAS_MANUALES, nuevos.salidasManuales?.let(::codificarSalidas))
                 preferencias.guardar(Claves.AJUSTE_SEMANAS, nuevos.ajusteSemanas?.let(::codificarAjuste))
+                preferencias.guardar(Claves.COPIA_CARPETA, nuevos.copias.carpeta)
+                preferencias.guardar(
+                    Claves.COPIA_AUTOMATICA,
+                    nuevos.copias.ultimaAutomatica
+                        ?.toEpochMilli()
+                        ?.toString(),
+                )
+                preferencias.guardar(Claves.COPIA_JORNADAS, nuevos.copias.jornadasUltima?.toString())
+                preferencias.guardar(
+                    Claves.COPIA_ULTIMA,
+                    nuevos.copias.ultimaCopia
+                        ?.toEpochMilli()
+                        ?.toString(),
+                )
+                preferencias.guardar(Claves.COPIA_FRENADA, if (nuevos.copias.frenada) "1" else null)
             }
         }
 
@@ -78,6 +94,11 @@ internal class DataStoreSettingsRepository
             val SALARIO_POR_DIA = stringPreferencesKey("salario_por_dia")
             val SALIDAS_MANUALES = stringPreferencesKey("salidas_manuales")
             val AJUSTE_SEMANAS = stringPreferencesKey("ajuste_semanas")
+            val COPIA_CARPETA = stringPreferencesKey("copia_carpeta")
+            val COPIA_AUTOMATICA = stringPreferencesKey("copia_automatica_epoch_ms")
+            val COPIA_JORNADAS = stringPreferencesKey("copia_jornadas_ultima")
+            val COPIA_ULTIMA = stringPreferencesKey("copia_ultima_epoch_ms")
+            val COPIA_FRENADA = stringPreferencesKey("copia_frenada")
         }
 
         private fun Preferences.aAjustes(): Ajustes =
@@ -113,6 +134,14 @@ internal class DataStoreSettingsRepository
                     ),
                 salidasManuales = this[Claves.SALIDAS_MANUALES]?.let(::decodificarSalidas),
                 ajusteSemanas = this[Claves.AJUSTE_SEMANAS]?.let(::decodificarAjuste),
+                copias =
+                    EstadoCopias(
+                        carpeta = this[Claves.COPIA_CARPETA],
+                        ultimaAutomatica = this[Claves.COPIA_AUTOMATICA]?.toLongOrNull()?.let(Instant::ofEpochMilli),
+                        jornadasUltima = this[Claves.COPIA_JORNADAS]?.toIntOrNull()?.takeIf { it >= 0 },
+                        ultimaCopia = this[Claves.COPIA_ULTIMA]?.toLongOrNull()?.let(Instant::ofEpochMilli),
+                        frenada = this[Claves.COPIA_FRENADA] == "1",
+                    ),
             )
 
         private fun androidx.datastore.preferences.core.MutablePreferences.guardar(
