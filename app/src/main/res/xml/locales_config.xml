@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Idiomas de la app (MT-34): Android 13+ los enseña en Ajustes del sistema → Apps → Mi Tacógrafo → Idioma. -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="es" />
+    <locale android:name="uk" />
+</locale-config>

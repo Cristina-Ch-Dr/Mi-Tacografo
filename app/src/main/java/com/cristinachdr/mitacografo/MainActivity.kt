@@ -1,5 +1,6 @@
 package com.cristinachdr.mitacografo
 
+import android.content.Context
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -9,6 +10,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.cristinachdr.mitacografo.navigation.MiTacografoNavHost
 import com.cristinachdr.mitacografo.platform.CopiaAlSalir
+import com.cristinachdr.mitacografo.platform.IdiomaApp
 import com.cristinachdr.mitacografo.ui.theme.MiTacografoTheme
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -17,6 +19,11 @@ import javax.inject.Inject
 class MainActivity : ComponentActivity() {
     @Inject
     lateinit var copiaAlSalir: CopiaAlSalir
+
+    /** En Android 8 a 12, el idioma elegido en Ajustes (MT-34). */
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(IdiomaApp.envolver(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Pantalla de carga con el icono y el nombre (tema Theme.MiTacografo.Arranque).

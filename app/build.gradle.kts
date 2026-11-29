@@ -66,6 +66,11 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+    lint {
+        // Un texto sin traducir al ucraniano rompe la CI (MT-34).
+        error += "MissingTranslation"
+    }
+
     buildFeatures {
         compose = true
     }

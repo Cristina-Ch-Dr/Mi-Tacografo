@@ -36,6 +36,11 @@ import java.time.LocalTime
  * reloj despertador. «Apagar» para el sonido y la cierra.
  */
 class AlarmaActivity : ComponentActivity() {
+    /** En Android 8 a 12, el idioma elegido en Ajustes (MT-34). */
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(IdiomaApp.envolver(newBase))
+    }
+
     private val cerrar =
         object : BroadcastReceiver() {
             override fun onReceive(
