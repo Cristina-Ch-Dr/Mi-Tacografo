@@ -9,7 +9,7 @@
 
 | 📥 Backlog | 📋 Por hacer | 🔨 En curso | 👀 Revisión | ✅ Hecho |
 |---|---|---|---|---|
-| E5 – E8 | MT-33B | MT-33, hecha en `feature/MT-33-exportar` | — | MT-01 … MT-18, MT-20, MT-22, MT-24, MT-27 … MT-30, MT-32, MT-41 … MT-61 (MT-50 dentro de MT-53) · MT-33B sin reglas · **v0.4.0 publicada** |
+| E5 – E8 | — | MT-33B, hecha en `feature/MT-33B-reglas-pdf` | — | MT-01 … MT-18, MT-20, MT-22, MT-24, MT-27 … MT-30, MT-32, MT-33, MT-41 … MT-61 (MT-50 dentro de MT-53) · **v0.4.0 publicada** |
 
 **Límite WIP:** 1 tarjeta en curso y 1 en revisión.
 **Definición de Hecho (DoD):** compila · tests en verde · ktlint y Android Lint sin errores · textos en `strings.xml` (ES y UK) · probado en el móvil o el emulador · PR fusionado en `develop`.
@@ -353,9 +353,13 @@ Leyenda de tamaño: **S** ≤ 1 h · **M** 1–3 h · **L** 3–5 h · **XL** > 
 > **Primera parte hecha sin reglas** (con MT-32): «Compartir PDF» y «Guardar PDF» en Resumen. Cabecera, resumen, tablas de jornadas y descansos con su clase, cabecera repetida al cambiar de página, «Página X de Y» y aviso legal. Probado en API 33 en español y ucraniano (el cirílico sale bien).
 > - `Informe` (dominio) + `GeneradorPdf` (puerto en `app`, porque los textos traducidos están en `app`) con `PdfDocument`. Se comparte con `FileProvider` (`cache/informes/`) y se guarda con `CreateDocument`.
 > - El periodo y el botón «Exportar» pasan a MT-33.
-- [ ] `InformeModel` puro con el informe de reglas por semana y las deudas. Test T25.
-- [ ] El PDF lo pinta: una tabla por semana con cada regla y su estado.
-- [ ] Test instrumentado T26 (`PdfRenderer` cuenta las páginas).
+- [x] `InformeModel` puro con el informe de reglas por semana y las deudas. Test T25.
+- [x] El PDF lo pinta: una tabla por semana con cada regla y su estado.
+- [x] Test instrumentado T26 (`PdfRenderer` cuenta las páginas).
+- Hecho así: `reglasDelPeriodo` (dominio, puro) saca del informe del motor las semanas legales que toca el periodo (enteras, aunque el periodo empiece a mitad), con sus reglas de semana, las de cada jornada sumadas (solo las jornadas del periodo; en un viaje, las suyas) y las deudas de esas semanas. `PrepararInforme` lo pone en el `Informe`.
+- En el PDF, después de las tablas: «Reglas del Reglamento (CE) 561/2006», una tabla por semana («Semana del … al … · conducción …») con cada regla y su estado en color (Cumple, Excedido, No verificado); debajo de cada una, en pequeño, el valor y el motivo. Las de jornada dicen cuántas cumplen, qué días se pasan y cuántas no se pueden comprobar. Al final, «Descansos por compensar».
+- T25: `ReglasDelPeriodoTest`. T26: `PdfInformeTest` (instrumentado) cuenta las páginas con `PdfRenderer` (1 semana → 1 página; 2 meses → 4 o más). Se lanza con el emulador abierto instalando las dos APK y `am instrument` (con `connectedDebugAndroidTest` Gradle desinstala la app al acabar y se pierden los datos).
+- Probado en el emulador con la copia real del conductor: el PDF de su viaje del 13 nov (2 páginas, semanas del 9 y del 16 con sus reglas) y el de noviembre (4 páginas, con la deuda de 6 h 45 del semanal reducido del 7 nov compensada).
 
 ---
 

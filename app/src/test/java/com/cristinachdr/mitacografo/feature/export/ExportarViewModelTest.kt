@@ -10,6 +10,7 @@ import com.cristinachdr.mitacografo.domain.model.Jornada
 import com.cristinachdr.mitacografo.domain.model.PeriodoExport
 import com.cristinachdr.mitacografo.domain.model.Viaje
 import com.cristinachdr.mitacografo.domain.usecase.Informe
+import com.cristinachdr.mitacografo.domain.usecase.ObtenerInformeReglas
 import com.cristinachdr.mitacografo.domain.usecase.PrepararInforme
 import com.cristinachdr.mitacografo.platform.ArchivosInforme
 import com.cristinachdr.mitacografo.platform.GeneradorCsv
@@ -102,12 +103,15 @@ class ExportarViewModelTest {
 
     private fun viewModel(archivos: ArchivosInforme = this.archivos): ExportarViewModel {
         val jornadas = FakeJornadaRepository(listOf(jornada(1, 3, viaje = 7), jornada(2, 4, viaje = 7), jornada(3, 10)))
+        val descansos = FakeDescansoRepository()
+        val settings = FakeSettingsRepository()
         val preparar =
             PrepararInforme(
                 jornadas,
-                FakeDescansoRepository(),
+                descansos,
                 FakeViajeRepository(listOf(viaje)),
-                FakeSettingsRepository(),
+                settings,
+                ObtenerInformeReglas(jornadas, descansos, settings, reloj),
                 reloj,
             )
         return ExportarViewModel(preparar, pdf, FakeCsv(), archivos, reloj)

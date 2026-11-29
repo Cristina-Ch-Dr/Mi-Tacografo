@@ -77,6 +77,7 @@ class ObtenerResumenTest {
         descansos,
         FakeViajeRepository(listOf(Viaje(id = 7, nombre = "Murcia – Kyiv", inicio = hora(10, 5), zonaInicio = madrid))),
         settings,
+        ObtenerInformeReglas(repo, descansos, settings, reloj),
         reloj,
     )
 

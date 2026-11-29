@@ -11,6 +11,8 @@ import com.cristinachdr.mitacografo.domain.port.DescansoRepository
 import com.cristinachdr.mitacografo.domain.port.JornadaRepository
 import com.cristinachdr.mitacografo.domain.port.SettingsRepository
 import com.cristinachdr.mitacografo.domain.port.ViajeRepository
+import com.cristinachdr.mitacografo.domain.rules.ReglasPeriodo
+import com.cristinachdr.mitacografo.domain.rules.reglasDelPeriodo
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -58,6 +60,8 @@ data class Informe(
     val zona: ZoneId,
     /** El nombre del viaje, si es el informe de un viaje (MT-33). */
     val viaje: String? = null,
+    /** Las reglas de las semanas del periodo y sus deudas (MT-33B). `null` = el PDF va sin reglas. */
+    val reglas: ReglasPeriodo? = null,
 )
 
 /**
@@ -73,6 +77,7 @@ class PrepararInforme
         private val descansos: DescansoRepository,
         private val viajes: ViajeRepository,
         private val settings: SettingsRepository,
+        private val obtenerInformeReglas: ObtenerInformeReglas,
         private val clock: Clock,
     ) {
         /** El informe de [semanas] semanas desde el lunes [desde] (lo que se ve en Resumen). */
@@ -111,6 +116,7 @@ class PrepararInforme
                 generado = clock.instant(),
                 zona = clock.zone,
                 viaje = (periodo as? PeriodoExport.DeViaje)?.let { viaje(it.viajeId)?.nombre },
+                reglas = reglasDelPeriodo(obtenerInformeReglas().first(), resumen),
             )
         }
 
