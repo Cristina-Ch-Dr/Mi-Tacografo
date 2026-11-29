@@ -6,6 +6,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.List
@@ -34,6 +35,7 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -61,7 +63,8 @@ import kotlin.reflect.KClass
 
 /**
  * Pestañas de la barra inferior, en el orden de la app que se hizo el conductor (MT-51): lo de cada día
- * (Inicio), los viajes, los descansos y lo pasado (Historial, con el Resumen dentro).
+ * (Inicio), los viajes, lo que gana (Salario, como en su app), los descansos y lo pasado (Historial, con el
+ * Resumen dentro).
  */
 private enum class Pestana(
     val ruta: Any,
@@ -72,6 +75,7 @@ private enum class Pestana(
 ) {
     INICIO(RutaInicio, RutaInicio::class, R.string.nav_inicio, icono = Icons.Filled.Home),
     VIAJES(RutaViajes, RutaViajes::class, R.string.nav_viajes, icono = Icons.Filled.Place),
+    SALARIO(RutaSalario, RutaSalario::class, R.string.nav_salario, dibujo = R.drawable.ic_salario),
     DESCANSO(RutaDescansos, RutaDescansos::class, R.string.nav_descanso, dibujo = R.drawable.ic_descanso),
     HISTORIAL(RutaHistorial, RutaHistorial::class, R.string.nav_historial, icono = Icons.AutoMirrored.Filled.List),
 }
@@ -102,10 +106,6 @@ fun MiTacografoNavHost(modifier: Modifier = Modifier) {
 
             destinoActual?.hasRoute(RutaResumen::class) == true -> {
                 R.string.nav_resumen
-            }
-
-            destinoActual?.hasRoute(RutaSalario::class) == true -> {
-                R.string.nav_salario
             }
 
             destinoActual?.hasRoute(RutaViaje::class) == true -> {
@@ -183,7 +183,20 @@ fun MiTacografoNavHost(modifier: Modifier = Modifier) {
                                 }
                             },
                             icon = { Icon(pestana.pintor(), contentDescription = null) },
-                            label = { Text(stringResource(pestana.titulo)) },
+                            // Con cinco pestañas, en ucraniano «Відпочинок» no cabe: la letra se encoge un poco
+                            // en vez de partirse en dos líneas.
+                            label = {
+                                Text(
+                                    stringResource(pestana.titulo),
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    autoSize =
+                                        TextAutoSize.StepBased(
+                                            minFontSize = 9.sp,
+                                            maxFontSize = MaterialTheme.typography.labelMedium.fontSize,
+                                        ),
+                                )
+                            },
                             colors =
                                 NavigationBarItemDefaults.colors(
                                     selectedIconColor = coloresPestanas().iconoActiva,
@@ -220,7 +233,6 @@ fun MiTacografoNavHost(modifier: Modifier = Modifier) {
                 TripsScreen(
                     onViaje = { navController.navigate(RutaViaje(it)) },
                     onNuevo = { navController.navigate(RutaViaje()) },
-                    onSalario = { navController.navigate(RutaSalario) { launchSingleTop = true } },
                 )
             }
             composable<RutaViaje> {

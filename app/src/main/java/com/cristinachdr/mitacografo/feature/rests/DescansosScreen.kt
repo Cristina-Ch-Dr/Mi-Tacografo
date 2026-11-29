@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -271,7 +272,13 @@ private fun FilaDescanso(
                     style = MaterialTheme.typography.bodyLarge,
                 )
             }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // En fila si cabe; si la clase es larga («Semanal reducido · faltan 6 h 45 min»), «Entre jornadas» pasa
+            // debajo en vez de quedarse sin sitio y salir letra a letra.
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
                 ChipClase(clasificado)
                 if (descanso.calculado) {
                     Text(

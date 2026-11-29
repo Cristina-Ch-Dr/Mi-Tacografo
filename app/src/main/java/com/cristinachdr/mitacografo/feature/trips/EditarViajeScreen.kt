@@ -37,7 +37,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cristinachdr.mitacografo.R
 import com.cristinachdr.mitacografo.domain.model.Jornada
+import com.cristinachdr.mitacografo.domain.model.PeriodoExport
 import com.cristinachdr.mitacografo.domain.model.ResumenViaje
+import com.cristinachdr.mitacografo.feature.export.BotonExportar
 import com.cristinachdr.mitacografo.ui.FormatoHora
 import com.cristinachdr.mitacografo.ui.components.BigButton
 import com.cristinachdr.mitacografo.ui.components.CampoFechaHora
@@ -68,6 +70,9 @@ fun EditarViajeScreen(
     }
 
     EditarViajeContent(
+        exportar = {
+            BotonExportar(periodoInicial = { estado.original?.id?.let { PeriodoExport.DeViaje(it) } })
+        },
         estado = estado,
         acciones =
             AccionesViaje(
@@ -101,6 +106,7 @@ fun EditarViajeContent(
     estado: EditarViajeUiState,
     acciones: AccionesViaje,
     modifier: Modifier = Modifier,
+    exportar: @Composable () -> Unit = {},
 ) {
     Column(
         modifier =
@@ -124,6 +130,8 @@ fun EditarViajeContent(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         } else if (resumen != null) {
+            // El PDF del viaje (para mandarlo por WhatsApp) y sus CSV (MT-33).
+            exportar()
             DetalleViaje(resumen, acciones.onJornada)
             HorizontalDivider()
         }

@@ -9,7 +9,7 @@
 
 | 📥 Backlog | 📋 Por hacer | 🔨 En curso | 👀 Revisión | ✅ Hecho |
 |---|---|---|---|---|
-| E5 – E8 | MT-33, MT-33B | MT-61, hecha en `feature/MT-61-copias-automaticas` | — | MT-01 … MT-18, MT-20, MT-22, MT-24, MT-27 … MT-30, MT-32, MT-41 … MT-60 (MT-50 dentro de MT-53) · MT-33B sin reglas · **v0.4.0 publicada** |
+| E5 – E8 | MT-33B | MT-33, hecha en `feature/MT-33-exportar` | — | MT-01 … MT-18, MT-20, MT-22, MT-24, MT-27 … MT-30, MT-32, MT-41 … MT-61 (MT-50 dentro de MT-53) · MT-33B sin reglas · **v0.4.0 publicada** |
 
 **Límite WIP:** 1 tarjeta en curso y 1 en revisión.
 **Definición de Hecho (DoD):** compila · tests en verde · ktlint y Android Lint sin errores · textos en `strings.xml` (ES y UK) · probado en el móvil o el emulador · PR fusionado en `develop`.
@@ -339,11 +339,15 @@ Leyenda de tamaño: **S** ≤ 1 h · **M** 1–3 h · **L** 3–5 h · **XL** > 
 
 ### MT-33 · Exportar: CSV, periodo y botón «Exportar» · L · deps: MT-52 · (con parte de la antigua MT-33B)
 > Va después de E8: nadie la ha pedido aún y, con MT-52, el PDF y el CSV de un viaje ya incluyen los viajes de antes de usar la app.
-- [ ] `jornadas.csv`, `viajes.csv` y `descansos.csv` (UTF-8 BOM, `;`, coma decimal). Compartir con `Intent.ACTION_SEND_MULTIPLE`.
-- [ ] Test del formato (que se abra bien en Excel).
-- [ ] Selección de periodo, la misma para CSV y PDF: semana, bisemana, mes, viaje o fechas libres.
-- [ ] Botón «Exportar → CSV / PDF» en Resumen y en el detalle de un viaje (el PDF de un viaje que faltaba en MT-18).
+- [x] `jornadas.csv`, `viajes.csv` y `descansos.csv` (UTF-8 BOM, `;`, coma decimal). Compartir con `Intent.ACTION_SEND_MULTIPLE`.
+- [x] Test del formato (que se abra bien en Excel).
+- [x] Selección de periodo, la misma para CSV y PDF: semana, bisemana, mes, viaje o fechas libres.
+- [x] Botón «Exportar → CSV / PDF» en Resumen y en el detalle de un viaje (el PDF de un viaje que faltaba en MT-18).
 - **Criterio:** el conductor genera el PDF de un viaje y lo envía por WhatsApp en ≤ 4 toques.
+- Hecho así: botón «Exportar» en Resumen (con la semana o bisemana que se ve) y en el detalle de un viaje (con ese viaje). El diálogo deja cambiar el periodo (Semana, 2 semanas, Mes, Viaje o Fechas, con flechas o calendario) y da «Compartir PDF», «Guardar PDF» y «Compartir CSV (Excel)», que manda los tres CSV juntos (`ACTION_SEND_MULTIPLE`). En Historial, «Resumen y PDF» pasa a «Resumen y exportar».
+- El periodo de un viaje va del día de su primera jornada al de la última, con solo sus jornadas y los descansos entre ellas; el PDF lleva el nombre del viaje. Los CSV llevan los títulos en el idioma de la app, fechas «dd/MM/aaaa», horas «HH:mm» en la zona de cada registro, horas en decimal («9,50») y el país con su comunidad («ES (NA)»).
+- Criterio cumplido: desde el viaje, «Exportar» → «Compartir PDF» → WhatsApp → el chat (4 toques).
+- Probado en el emulador con la copia real del conductor: el PDF de su viaje del 13 nov (7 jornadas, 4.707 km, 6 descansos), sus tres CSV (BOM, `;`, coma decimal) y el PDF de fechas libres del 13 al 30 nov (la semana del 16 sale con sus 49 h 26). WhatsApp no está en el emulador: se probó el menú de compartir con Drive y Gmail.
 
 ### MT-33B · Informe de reglas en el PDF · L · deps: MT-30, MT-33
 > **Primera parte hecha sin reglas** (con MT-32): «Compartir PDF» y «Guardar PDF» en Resumen. Cabecera, resumen, tablas de jornadas y descansos con su clase, cabecera repetida al cambiar de página, «Página X de Y» y aviso legal. Probado en API 33 en español y ucraniano (el cirílico sale bien).
@@ -457,6 +461,7 @@ Ordenadas por prioridad: primero lo pequeño que más nota en el día a día. Va
 - **El periodo va del día N al día anterior del mes siguiente** (del 20 al 19): en su app el día N entraba en dos periodos y un gasto de ese día contaba dos veces.
 - Dominio puro: `periodoSalario()` y `calcularSalario()` con `BigDecimal` (tarifas como 0,045 €/km sin errores de redondeo; importes a céntimos). Lo que cobra va en Ajustes (y en la copia); los gastos, en la tabla nueva `gasto` (base de datos 4 → 5) y en la copia. Las copias antiguas se siguen leyendo.
 - Probado en el emulador con la copia real del conductor: periodo del 20 oct al 19 nov, su viaje del 13 al 19 nov (7 días, 4.707 km), con 60 €/día y 0,045 €/km → 631,82 €.
+- *(29 nov 2026, pedido por Cristina, hecho en la rama de MT-33)* Salario pasa a ser una **pestaña** de la barra de abajo, entre Viajes y Descanso, como en la app del conductor (Зміна, Рейси, Зарплата, Відпочинок); se quita el botón de Viajes. Con cinco pestañas, la letra se encoge un poco si no cabe (en ucraniano, «Відпочинок»).
 
 ### MT-60 · Detalles de su app b30 · S · deps: MT-57, MT-55 · *(de su app, b30, 28 nov 2026)*
 - [x] «Cuándo salir»: tocar la hora de salida de una opción para cambiarla a mano (p. ej. salir a las 05:00 en vez de a las 04:40); el despertador la sigue. Un ↺ vuelve a la calculada. Si con esa hora el descanso no llega a 9 h, en rojo.

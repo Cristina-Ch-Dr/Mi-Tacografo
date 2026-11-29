@@ -8,7 +8,7 @@
     <string name="nav_resumen">Resumen</string>
     <string name="nav_ajustes">Ajustes</string>
     <string name="nav_descanso">Descanso</string>
-    <string name="accion_resumen_pdf">Resumen y PDF</string>
+    <string name="accion_resumen_pdf">Resumen y exportar</string>
     <string name="historial_total_titulo">En total</string>
     <string name="historial_total_km">%1$s km</string>
     <string name="historial_total_conduccion">%1$s de conducción</string>
@@ -445,7 +445,6 @@
     <string name="despertador_tono_alarma">el de alarma del móvil</string>
     <!-- MT-58: salario -->
     <string name="nav_salario">Salario</string>
-    <string name="accion_salario">€ Salario del periodo</string>
     <string name="salario_total">Total del periodo</string>
     <string name="salario_nomina">Nómina</string>
     <string name="salario_dietas">Dietas: %1$d días × %2$s</string>
@@ -513,4 +512,38 @@
         <item quantity="one">%1$d jornada</item>
         <item quantity="other">%1$d jornadas</item>
     </plurals>
+    <!-- MT-33: exportar -->
+    <string name="accion_cerrar">Cerrar</string>
+    <string name="exportar">Exportar</string>
+    <string name="exportar_mes">Mes</string>
+    <string name="exportar_viaje">Viaje</string>
+    <string name="exportar_fechas">Fechas</string>
+    <string name="exportar_elegir_viaje">Elegir viaje</string>
+    <string name="exportar_desde">Desde: %1$s</string>
+    <string name="exportar_hasta">Hasta: %1$s</string>
+    <string name="exportar_csv">Compartir CSV (Excel)</string>
+    <string name="exportar_csv_ayuda">Tres archivos: jornadas, viajes y descansos. Se abren con Excel o Google Sheets.</string>
+    <string name="exportar_sin_viajes">Todavía no hay ningún viaje.</string>
+    <string name="pdf_viaje">Viaje: %1$s</string>
+    <string name="csv_fecha">Fecha</string>
+    <string name="csv_hora_inicio">Hora inicio</string>
+    <string name="csv_fecha_fin">Fecha fin</string>
+    <string name="csv_hora_fin">Hora fin</string>
+    <string name="csv_duracion_h">Duración (h)</string>
+    <string name="csv_km_inicio">Km inicio</string>
+    <string name="csv_km_fin">Km fin</string>
+    <string name="csv_km">Km</string>
+    <string name="csv_conduccion_h">Conducción (h)</string>
+    <string name="csv_lugar_inicio">País inicio</string>
+    <string name="csv_ciudad_inicio">Ciudad inicio</string>
+    <string name="csv_lugar_fin">País fin</string>
+    <string name="csv_ciudad_fin">Ciudad fin</string>
+    <string name="csv_viaje">Viaje</string>
+    <string name="csv_observaciones">Observaciones</string>
+    <string name="csv_tipo">Tipo</string>
+    <string name="csv_deuda_h">Falta para 45 h (h)</string>
+    <string name="csv_pais">País</string>
+    <string name="csv_nombre">Viaje</string>
+    <string name="csv_jornadas">Jornadas</string>
+    <string name="csv_paises">Países</string>
 </resources>
