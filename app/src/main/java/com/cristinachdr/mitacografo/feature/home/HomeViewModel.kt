@@ -12,6 +12,7 @@ import com.cristinachdr.mitacografo.domain.model.SalidasManuales
 import com.cristinachdr.mitacografo.domain.model.calcularAvisos
 import com.cristinachdr.mitacografo.domain.model.cuandoSalir
 import com.cristinachdr.mitacografo.domain.model.descansoActual
+import com.cristinachdr.mitacografo.domain.model.faltaCopia
 import com.cristinachdr.mitacografo.domain.model.plazoSiguienteSemanal
 import com.cristinachdr.mitacografo.domain.model.proximaVezALas
 import com.cristinachdr.mitacografo.domain.model.resumirViajes
@@ -62,6 +63,10 @@ data class HomeUiState(
     val pausa: PausaUi? = null,
     /** Faltan el país de la empresa o el de residencia en Ajustes: la regla R-DS-3 no se puede comprobar. */
     val faltanPaises: Boolean = false,
+    /** Más de 30 días sin copia de seguridad (MT-61). */
+    val faltaCopia: Boolean = false,
+    /** La copia automática se paró: muchas menos jornadas que en la última copia (MT-61). */
+    val copiaFrenada: Boolean = false,
     /** Sin jornada en curso: desde cuándo descansa (el fin de la última jornada) y cuánto lleva. */
     val descanso: PausaUi? = null,
     /** La hora de este estado: cambia cada minuto (para los avisos de arriba y la hora de los formularios). */
@@ -230,6 +235,8 @@ class HomeViewModel
                         antelacion = ajustes.antelacionDespertador,
                         despertador = ajustes.despertador?.atZone(clock.zone),
                         faltanPaises = ajustes.paisEmpresa == null || ajustes.paisResidencia == null,
+                        faltaCopia = faltaCopia(ajustes.copias, todas.minOfOrNull { it.inicio }, ahora),
+                        copiaFrenada = ajustes.copias.frenada,
                         descanso =
                             ultima?.let { (fin, j) ->
                                 PausaUi(

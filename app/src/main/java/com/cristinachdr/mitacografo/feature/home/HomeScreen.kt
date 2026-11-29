@@ -1,5 +1,6 @@
 package com.cristinachdr.mitacografo.feature.home
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -190,6 +191,10 @@ fun HomeContent(
         permisos()
         avisosInicio(state, semana?.plazoSemanal).forEach { TarjetaAviso(it) }
         if (state.faltanPaises) AvisoPaises(onAjustes)
+        when {
+            state.copiaFrenada -> AvisoCopia(R.string.inicio_copia_frenada, grave = true, onAjustes = onAjustes)
+            state.faltaCopia -> AvisoCopia(R.string.inicio_falta_copia, grave = false, onAjustes = onAjustes)
+        }
         Text(
             text = state.hoy.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(idiomaApp())),
             style = MaterialTheme.typography.titleMedium,
@@ -638,6 +643,29 @@ private fun AvisoPaises(
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.inicio_faltan_paises), style = MaterialTheme.typography.bodyLarge)
+            OutlinedButton(onClick = onAjustes, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.accion_ir_ajustes))
+            }
+        }
+    }
+}
+
+/** Copia de seguridad (MT-61): parada por el freno (rojo) o más de 30 días sin ninguna. Lleva a Ajustes. */
+@Composable
+private fun AvisoCopia(
+    @StringRes texto: Int,
+    grave: Boolean,
+    onAjustes: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val color = if (grave) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.secondary
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(if (grave) 2.dp else 1.dp, color),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(texto), style = MaterialTheme.typography.bodyLarge)
             OutlinedButton(onClick = onAjustes, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.accion_ir_ajustes))
             }

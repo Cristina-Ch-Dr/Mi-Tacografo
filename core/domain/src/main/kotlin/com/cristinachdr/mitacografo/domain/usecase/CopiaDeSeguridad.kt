@@ -28,18 +28,18 @@ class ExportarCopia
         private val backup: BackupPort,
         private val clock: Clock,
     ) {
-        suspend operator fun invoke(): String {
-            val copia =
-                CopiaSeguridad(
-                    creada = clock.instant(),
-                    jornadas = repository.observarTodas().first(),
-                    ajustes = settings.observar().first(),
-                    descansos = descansos.obtenerTodos(),
-                    viajes = viajes.obtenerTodos(),
-                    gastos = gastos.obtenerTodos(),
-                )
-            return backup.codificar(copia)
-        }
+        suspend operator fun invoke(): String = backup.codificar(preparar())
+
+        /** La copia sin pasar a texto (la copia automática necesita saber cuántas jornadas tiene). */
+        suspend fun preparar(): CopiaSeguridad =
+            CopiaSeguridad(
+                creada = clock.instant(),
+                jornadas = repository.observarTodas().first(),
+                ajustes = settings.observar().first(),
+                descansos = descansos.obtenerTodos(),
+                viajes = viajes.obtenerTodos(),
+                gastos = gastos.obtenerTodos(),
+            )
     }
 
 /** Resultado de leer un archivo: la copia (para enseñar el resumen) o por qué no vale. */
@@ -121,12 +121,15 @@ class RestaurarCopia
             repository.reemplazarTodas(copia.jornadas)
             descansos.reemplazarTodos(copia.descansos)
             gastos.reemplazarTodos(copia.gastos)
-            // El tono y el despertador son de este móvil: no se cambian por los de la copia (MT-57).
+            // El tono, el despertador y la carpeta de las copias son de este móvil: no se cambian por los de la copia.
             settings.actualizar { actuales ->
                 copia.ajustes.copy(
                     tonoDespertador = actuales.tonoDespertador,
                     despertador = actuales.despertador,
                     salidasManuales = actuales.salidasManuales,
+                    // El freno se mide desde lo restaurado: si se restaura a propósito una copia con menos
+                    // jornadas, la próxima copia automática no se debe frenar (MT-61).
+                    copias = actuales.copias.copy(jornadasUltima = copia.jornadas.size, frenada = false),
                 )
             }
             avisos.reprogramarJornadaAbierta()

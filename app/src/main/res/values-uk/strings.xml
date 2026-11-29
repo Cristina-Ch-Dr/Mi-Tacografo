@@ -491,4 +491,33 @@
     <string name="ajuste_quitar">Прибрати поправку</string>
     <string name="ajuste_de_otra_semana">Збережена поправка — за тиждень з %1$s, але тепер перший тиждень з робочими днями інший: перевірте й збережіть знову.</string>
     <string name="error_mas_de_56_horas">Не більше 56 год на тиждень</string>
+    <!-- MT-61: copias de seguridad automáticas -->
+    <string name="copia_texto_copiar">Скопіювати копію як текст</string>
+    <string name="copia_texto_restaurar">Відновити зі скопійованого тексту</string>
+    <string name="copia_texto_copiado">Копію поміщено в буфер обміну: вставте її в Telegram, нотатки чи лист.</string>
+    <string name="copia_auto_titulo">Автоматична копія</string>
+    <string name="copia_auto_apagada">Вимкнено. Виберіть папку (Документи або ту, що синхронізується з вашою хмарою), і програма зберігатиме там копію щодня при виході. Зберігаються копії за останні 14 днів.</string>
+    <string name="copia_auto_elegir_carpeta">Вибрати папку для автоматичної копії</string>
+    <string name="copia_auto_carpeta">Папка: %1$s</string>
+    <string name="copia_auto_ultima">Остання автоматична копія: %1$s,</string>
+    <string name="copia_auto_ultima_ninguna">Остання автоматична копія: ще жодної.</string>
+    <string name="copia_auto_frenada">Автоматичну копію зупинено: зараз робочих днів набагато менше, ніж в останній копії, і так добра копія не перезапишеться. Якщо ви втратили дані, відновіть копію. Якщо ви їх видалили самі, скопіюйте все одно.</string>
+    <string name="copia_auto_copiar_igualmente">Скопіювати все одно</string>
+    <string name="copia_auto_copiar_ahora">Скопіювати зараз</string>
+    <string name="copia_auto_restaurar">Відновити автоматичну копію</string>
+    <string name="copia_auto_cambiar_carpeta">Змінити папку</string>
+    <string name="copia_auto_apagar">Вимкнути автоматичну копію</string>
+    <string name="copia_auto_hecha">Копію збережено в папці.</string>
+    <string name="copia_auto_sin_acceso">Не вдалося записати в папку. Виберіть її ще раз.</string>
+    <string name="copia_auto_sin_jornadas">Ще немає робочих днів для копіювання.</string>
+    <string name="copia_auto_ninguna_en_carpeta">У папці немає жодної автоматичної копії.</string>
+    <string name="copia_auto_rota">не читається</string>
+    <string name="inicio_falta_copia">Ви не робили резервну копію понад 30 днів. Зробіть її або ввімкніть автоматичну копію.</string>
+    <string name="inicio_copia_frenada">Автоматичну копію зупинено: робочих днів набагато менше, ніж в останній копії. Якщо ви втратили дані, відновіть копію.</string>
+    <plurals name="copia_auto_jornadas">
+        <item quantity="one">%1$d робочий день</item>
+        <item quantity="few">%1$d робочі дні</item>
+        <item quantity="many">%1$d робочих днів</item>
+        <item quantity="other">%1$d робочого дня</item>
+    </plurals>
 </resources>

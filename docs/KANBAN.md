@@ -9,7 +9,7 @@
 
 | 📥 Backlog | 📋 Por hacer | 🔨 En curso | 👀 Revisión | ✅ Hecho |
 |---|---|---|---|---|
-| E5 – E8 | MT-61, MT-33, MT-33B | MT-59, hecha en `feature/MT-59-ajuste-semanas` | — | MT-01 … MT-18, MT-20, MT-22, MT-24, MT-27 … MT-30, MT-32, MT-41 … MT-58, MT-60 (MT-50 dentro de MT-53) · MT-33B sin reglas · **v0.4.0 publicada** |
+| E5 – E8 | MT-33, MT-33B | MT-61, hecha en `feature/MT-61-copias-automaticas` | — | MT-01 … MT-18, MT-20, MT-22, MT-24, MT-27 … MT-30, MT-32, MT-41 … MT-60 (MT-50 dentro de MT-53) · MT-33B sin reglas · **v0.4.0 publicada** |
 
 **Límite WIP:** 1 tarjeta en curso y 1 en revisión.
 **Definición de Hecho (DoD):** compila · tests en verde · ktlint y Android Lint sin errores · textos en `strings.xml` (ES y UK) · probado en el móvil o el emulador · PR fusionado en `develop`.
@@ -479,12 +479,16 @@ Ordenadas por prioridad: primero lo pequeño que más nota en el día a día. Va
 - Probado en el emulador con la copia real del conductor (empezó el lunes 2 nov a las 16:10): sin ajuste, la semana del 2 «entre 49 h 50 y 66 h» y «No verificado»; con 0 h antes y 40 h la semana anterior, 49 h 50 y 89 h 50 exactas, y todo «Cumple» menos el descanso semanal (falta apuntar su último semanal).
 
 ### MT-61 · Copias de seguridad automáticas · M · deps: MT-17 · *(de su app, b30, 28 nov 2026)* · (con dos ideas del backlog)
-- [ ] Copia automática **una vez al día** en una carpeta que el conductor elige una vez (Documentos, o una que se sincronice con su nube), como hace su app en el servidor. Se guardan las de los **últimos 14 días**; las más viejas se borran solas.
-- [ ] Freno de seguridad, como en su app: si en el móvil hay **mucho menos de la mitad** de jornadas que en la última copia, no se copia (para no pisar una buena con datos perdidos) y se avisa: «Restaura la copia».
-- [ ] En Ajustes → «Copia de seguridad»: «Última copia automática: …», y «Restaurar» con la lista de las copias por día y cuántas jornadas tiene cada una.
-- [ ] *(antes en el backlog)* «Copiar la copia como texto» para pegarla en Telegram, notas o correo, y «Restaurar desde texto» pegándola. La tiene su app desde la b20.
-- [ ] *(antes en el backlog)* Si la copia automática está apagada, recordatorio de hacer copia cada 30 días.
+- [x] Copia automática **una vez al día** en una carpeta que el conductor elige una vez (Documentos, o una que se sincronice con su nube), como hace su app en el servidor. Se guardan las de los **últimos 14 días**; las más viejas se borran solas.
+- [x] Freno de seguridad, como en su app: si en el móvil hay **mucho menos de la mitad** de jornadas que en la última copia, no se copia (para no pisar una buena con datos perdidos) y se avisa: «Restaura la copia».
+- [x] En Ajustes → «Copia de seguridad»: «Última copia automática: …», y «Restaurar» con la lista de las copias por día y cuántas jornadas tiene cada una.
+- [x] *(antes en el backlog)* «Copiar la copia como texto» para pegarla en Telegram, notas o correo, y «Restaurar desde texto» pegándola. La tiene su app desde la b20.
+- [x] *(antes en el backlog)* Si la copia automática está apagada, recordatorio de hacer copia cada 30 días.
 - Sin permiso de internet, como hasta ahora: la copia va a una carpeta del móvil (el conductor puede sincronizarla con Google Drive u otra). Su app la guarda en un servidor porque es una página web.
+- Hecho así: el conductor elige la carpeta una vez (Ajustes → Copia de seguridad → «Elegir carpeta para la copia automática»), con el selector de carpetas de Android, y la app guarda `mi-tacografo-auto-AAAA-MM-DD.json` **al salir de la app**: una por día, y la de hoy se va actualizando con lo último que apuntó. Las de hace más de 14 días se borran solas. «Copiar ahora», «Cambiar de carpeta» y «Apagar».
+- El freno (menos de la mitad de jornadas que la última copia automática) se avisa en Ajustes y en Inicio, con «Copiar igualmente». Al restaurar una copia, el freno se mide desde lo restaurado.
+- El recordatorio sale en Inicio si hace 30 días o más de la última copia de cualquier tipo (o de la primera jornada, si nunca hizo ninguna). Con la copia automática funcionando no sale nunca; si deja de funcionar (carpeta borrada), sí.
+- Probado en el emulador con la copia real del conductor: copia de 18 jornadas en Documents, al salir se borró una de hace 19 días, la lista enseña por día cuántas jornadas tiene (y «no se puede leer» si está rota), restaurar una de la lista, y copiar como texto y restaurar pegándolo.
 
 ---
 

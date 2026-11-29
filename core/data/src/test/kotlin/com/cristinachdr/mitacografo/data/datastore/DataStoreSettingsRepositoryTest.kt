@@ -86,6 +86,14 @@ class DataStoreSettingsRepositoryTest {
                             ampliaciones = 2,
                             reducidos = 1,
                         ),
+                    copias =
+                        com.cristinachdr.mitacografo.domain.model.EstadoCopias(
+                            carpeta = "content://com.android.externalstorage.documents/tree/primary%3ACopias",
+                            ultimaAutomatica = java.time.Instant.ofEpochMilli(1_800_000_000_000),
+                            jornadasUltima = 120,
+                            ultimaCopia = java.time.Instant.ofEpochMilli(1_800_000_100_000),
+                            frenada = true,
+                        ),
                 )
 
             repo.actualizar { nuevos }
