@@ -553,4 +553,10 @@
     <string name="csv_nombre">Поїздка</string>
     <string name="csv_jornadas">Робочі дні</string>
     <string name="csv_paises">Країни</string>
+    <!-- MT-33B: reglas en el PDF -->
+    <string name="pdf_reglas">Правила Регламенту (ЄС) 561/2006</string>
+    <string name="pdf_reglas_semana">Тиждень з %1$s по %2$s · керування %3$s</string>
+    <string name="pdf_jornadas_cumplen">Дотримано: %1$d</string>
+    <string name="pdf_jornadas_se_pasan">Перевищено: %1$s</string>
+    <string name="pdf_jornadas_sin_comprobar">Не перевірено: %1$d</string>
 </resources>

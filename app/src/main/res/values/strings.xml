@@ -546,4 +546,10 @@
     <string name="csv_nombre">Viaje</string>
     <string name="csv_jornadas">Jornadas</string>
     <string name="csv_paises">Países</string>
+    <!-- MT-33B: reglas en el PDF -->
+    <string name="pdf_reglas">Reglas del Reglamento (CE) 561/2006</string>
+    <string name="pdf_reglas_semana">Semana del %1$s al %2$s · conducción %3$s</string>
+    <string name="pdf_jornadas_cumplen">Cumplen: %1$d</string>
+    <string name="pdf_jornadas_se_pasan">Se pasan: %1$s</string>
+    <string name="pdf_jornadas_sin_comprobar">Sin comprobar: %1$d</string>
 </resources>
