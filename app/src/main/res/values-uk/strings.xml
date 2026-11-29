@@ -9,7 +9,7 @@
     <string name="nav_resumen">Підсумок</string>
     <string name="nav_ajustes">Налаштування</string>
     <string name="nav_descanso">Відпочинок</string>
-    <string name="accion_resumen_pdf">Підсумок і PDF</string>
+    <string name="accion_resumen_pdf">Підсумок і експорт</string>
     <string name="historial_total_titulo">Усього</string>
     <string name="historial_total_km">%1$s км</string>
     <string name="historial_total_conduccion">%1$s водіння</string>
@@ -450,7 +450,6 @@
     <string name="despertador_tono_alarma">будильника телефону</string>
     <!-- MT-58: salario -->
     <string name="nav_salario">Зарплата</string>
-    <string name="accion_salario">€ Зарплата за період</string>
     <string name="salario_total">Разом за період</string>
     <string name="salario_nomina">Ставка</string>
     <string name="salario_dietas">Добові: %1$d дн. × %2$s</string>
@@ -520,4 +519,38 @@
         <item quantity="many">%1$d робочих днів</item>
         <item quantity="other">%1$d робочого дня</item>
     </plurals>
+    <!-- MT-33: exportar -->
+    <string name="accion_cerrar">Закрити</string>
+    <string name="exportar">Експорт</string>
+    <string name="exportar_mes">Місяць</string>
+    <string name="exportar_viaje">Поїздка</string>
+    <string name="exportar_fechas">Дати</string>
+    <string name="exportar_elegir_viaje">Вибрати поїздку</string>
+    <string name="exportar_desde">З: %1$s</string>
+    <string name="exportar_hasta">По: %1$s</string>
+    <string name="exportar_csv">Поділитися CSV (Excel)</string>
+    <string name="exportar_csv_ayuda">Три файли: робочі дні, поїздки й відпочинки. Відкриваються в Excel або Google Sheets.</string>
+    <string name="exportar_sin_viajes">Ще немає жодної поїздки.</string>
+    <string name="pdf_viaje">Поїздка: %1$s</string>
+    <string name="csv_fecha">Дата</string>
+    <string name="csv_hora_inicio">Час початку</string>
+    <string name="csv_fecha_fin">Дата кінця</string>
+    <string name="csv_hora_fin">Час кінця</string>
+    <string name="csv_duracion_h">Тривалість (год)</string>
+    <string name="csv_km_inicio">Км на початку</string>
+    <string name="csv_km_fin">Км у кінці</string>
+    <string name="csv_km">Км</string>
+    <string name="csv_conduccion_h">Керування (год)</string>
+    <string name="csv_lugar_inicio">Країна початку</string>
+    <string name="csv_ciudad_inicio">Місто початку</string>
+    <string name="csv_lugar_fin">Країна кінця</string>
+    <string name="csv_ciudad_fin">Місто кінця</string>
+    <string name="csv_viaje">Поїздка</string>
+    <string name="csv_observaciones">Примітки</string>
+    <string name="csv_tipo">Тип</string>
+    <string name="csv_deuda_h">Бракує до 45 год (год)</string>
+    <string name="csv_pais">Країна</string>
+    <string name="csv_nombre">Поїздка</string>
+    <string name="csv_jornadas">Робочі дні</string>
+    <string name="csv_paises">Країни</string>
 </resources>

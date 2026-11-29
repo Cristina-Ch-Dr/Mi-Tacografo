@@ -1,11 +1,16 @@
 package com.cristinachdr.mitacografo.domain.usecase
 
+import com.cristinachdr.mitacografo.domain.model.Jornada
+import com.cristinachdr.mitacografo.domain.model.PeriodoExport
 import com.cristinachdr.mitacografo.domain.model.ResumenPeriodo
+import com.cristinachdr.mitacografo.domain.model.Viaje
 import com.cristinachdr.mitacografo.domain.model.completarDescansos
+import com.cristinachdr.mitacografo.domain.model.resumirDias
 import com.cristinachdr.mitacografo.domain.model.resumirPeriodo
 import com.cristinachdr.mitacografo.domain.port.DescansoRepository
 import com.cristinachdr.mitacografo.domain.port.JornadaRepository
 import com.cristinachdr.mitacografo.domain.port.SettingsRepository
+import com.cristinachdr.mitacografo.domain.port.ViajeRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -51,24 +56,83 @@ data class Informe(
     val generado: Instant,
     /** Zona en la que se muestra la fecha de generación. */
     val zona: ZoneId,
+    /** El nombre del viaje, si es el informe de un viaje (MT-33). */
+    val viaje: String? = null,
 )
 
-/** Caso de uso: preparar el informe del periodo visible para exportarlo. */
+/**
+ * Caso de uso: preparar lo que se exporta de un periodo (MT-33): el informe para el PDF y los CSV.
+ *
+ * El periodo de un viaje va del día de su primera jornada al de la última; si aún no tiene jornadas, de su salida
+ * a su vuelta (o hoy, si sigue en curso).
+ */
 class PrepararInforme
     @Inject
     constructor(
-        private val obtenerResumen: ObtenerResumen,
+        private val jornadas: JornadaRepository,
+        private val descansos: DescansoRepository,
+        private val viajes: ViajeRepository,
         private val settings: SettingsRepository,
         private val clock: Clock,
     ) {
+        /** El informe de [semanas] semanas desde el lunes [desde] (lo que se ve en Resumen). */
         suspend operator fun invoke(
             desde: LocalDate,
             semanas: Int,
-        ): Informe =
-            Informe(
-                resumen = obtenerResumen(desde, semanas).first(),
-                conductor = settings.observar().first().nombreConductor,
+        ): Informe = invoke(PeriodoExport.Semanas(desde, semanas))
+
+        suspend operator fun invoke(periodo: PeriodoExport): Informe {
+            val ajustes = settings.observar().first()
+            val zona = ajustes.zonaReferencia
+            val todas = jornadas.observarTodas().first()
+            val todosDescansos = completarDescansos(todas, descansos.obtenerTodos())
+            val resumen =
+                when (periodo) {
+                    is PeriodoExport.Semanas -> {
+                        resumirPeriodo(todas, todosDescansos, periodo.desde, periodo.semanas, zona)
+                    }
+
+                    is PeriodoExport.Mes -> {
+                        resumirDias(todas, todosDescansos, periodo.mes.atDay(1), periodo.mes.atEndOfMonth(), zona)
+                    }
+
+                    is PeriodoExport.Fechas -> {
+                        resumirDias(todas, todosDescansos, periodo.desde, periodo.hasta, zona)
+                    }
+
+                    is PeriodoExport.DeViaje -> {
+                        val (desde, hasta) = diasDelViaje(periodo.viajeId, todas, zona)
+                        resumirDias(todas, todosDescansos, desde, hasta, zona, periodo.viajeId)
+                    }
+                }
+            return Informe(
+                resumen = resumen,
+                conductor = ajustes.nombreConductor,
                 generado = clock.instant(),
                 zona = clock.zone,
+                viaje = (periodo as? PeriodoExport.DeViaje)?.let { viaje(it.viajeId)?.nombre },
             )
+        }
+
+        /** Los viajes, para el CSV de viajes y para elegir uno en «Exportar». */
+        suspend fun viajes(): List<Viaje> = viajes.obtenerTodos()
+
+        private suspend fun viaje(id: Long): Viaje? = viajes.obtenerTodos().find { it.id == id }
+
+        private suspend fun diasDelViaje(
+            id: Long,
+            todas: List<Jornada>,
+            zona: ZoneId?,
+        ): Pair<LocalDate, LocalDate> {
+            val suyas = todas.filter { it.viajeId == id }
+            if (suyas.isNotEmpty()) {
+                val dias = suyas.map { it.inicio.atZone(zona ?: it.zonaInicio).toLocalDate() }
+                return dias.min() to dias.max()
+            }
+            val hoy = LocalDate.now(clock)
+            val viaje = viaje(id) ?: return hoy to hoy
+            val salida = viaje.inicio.atZone(viaje.zonaInicio).toLocalDate()
+            val vuelta = viaje.fin?.atZone(viaje.zonaFin ?: viaje.zonaInicio)?.toLocalDate() ?: hoy
+            return salida to maxOf(salida, vuelta)
+        }
     }

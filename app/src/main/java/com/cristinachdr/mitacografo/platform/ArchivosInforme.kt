@@ -22,14 +22,11 @@ interface ArchivosInforme {
     )
 
     /**
-     * Deja el PDF listo para compartir.
+     * Deja los archivos (el PDF, o los tres CSV) listos para compartir.
      *
-     * @return la dirección `content://` que se pasa a la otra app.
+     * @return las direcciones `content://` que se pasan a la otra app, en el mismo orden.
      */
-    suspend fun paraCompartir(
-        nombre: String,
-        bytes: ByteArray,
-    ): String
+    suspend fun paraCompartirVarios(archivos: Map<String, ByteArray>): List<String>
 }
 
 class ArchivosInformeAndroid
@@ -46,10 +43,7 @@ class ArchivosInformeAndroid
             salida.use { it.write(bytes) }
         }
 
-        override suspend fun paraCompartir(
-            nombre: String,
-            bytes: ByteArray,
-        ): String =
+        override suspend fun paraCompartirVarios(archivos: Map<String, ByteArray>): List<String> =
             withContext(Dispatchers.IO) {
                 // En la caché: Android la limpia solo si hace falta espacio. Se borra lo anterior
                 // para no acumular informes viejos.
@@ -58,9 +52,11 @@ class ArchivosInformeAndroid
                         deleteRecursively()
                         mkdirs()
                     }
-                val archivo = File(carpeta, nombre)
-                archivo.writeBytes(bytes)
-                FileProvider.getUriForFile(context, "${context.packageName}.archivos", archivo).toString()
+                archivos.map { (nombre, bytes) ->
+                    val archivo = File(carpeta, nombre)
+                    archivo.writeBytes(bytes)
+                    FileProvider.getUriForFile(context, "${context.packageName}.archivos", archivo).toString()
+                }
             }
 
         private companion object {

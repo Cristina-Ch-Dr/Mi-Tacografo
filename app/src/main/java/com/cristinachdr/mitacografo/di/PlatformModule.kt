@@ -9,7 +9,9 @@ import com.cristinachdr.mitacografo.platform.ArchivosCopiaAndroid
 import com.cristinachdr.mitacografo.platform.ArchivosInforme
 import com.cristinachdr.mitacografo.platform.ArchivosInformeAndroid
 import com.cristinachdr.mitacografo.platform.CarpetaCopiasAndroid
+import com.cristinachdr.mitacografo.platform.CsvInformeAndroid
 import com.cristinachdr.mitacografo.platform.DespertadorAndroid
+import com.cristinachdr.mitacografo.platform.GeneradorCsv
 import com.cristinachdr.mitacografo.platform.GeneradorPdf
 import com.cristinachdr.mitacografo.platform.PdfInformeAndroid
 import com.cristinachdr.mitacografo.platform.ProbadorAvisos
@@ -44,4 +46,7 @@ abstract class PlatformModule {
 
     @Binds
     abstract fun bindCarpetaCopias(impl: CarpetaCopiasAndroid): CarpetaCopias
+
+    @Binds
+    abstract fun bindGeneradorCsv(impl: CsvInformeAndroid): GeneradorCsv
 }

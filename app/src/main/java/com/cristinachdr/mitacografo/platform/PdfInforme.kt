@@ -192,6 +192,7 @@ private class Maquetador(
         val r = informe.resumen
         texto(t.s(R.string.app_name) + " · " + t.s(R.string.pdf_titulo), titulo, alto = 28f)
         informe.conductor?.takeIf { it.isNotBlank() }?.let { texto(t.s(R.string.pdf_conductor, it), negrita) }
+        informe.viaje?.let { texto(t.s(R.string.pdf_viaje, it), negrita) }
         texto(t.s(R.string.pdf_periodo, r.desde.format(t.fecha), r.hasta.format(t.fecha)), normal)
         val generado = informe.generado.atZone(informe.zona)
         texto(t.s(R.string.pdf_generado, generado.format(t.fecha), generado.format(t.hora)), pequeno)
