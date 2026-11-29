@@ -9,7 +9,7 @@
 
 | 📥 Backlog | 📋 Por hacer | 🔨 En curso | 👀 Revisión | ✅ Hecho |
 |---|---|---|---|---|
-| E5 – E8 | — | MT-33B, hecha en `feature/MT-33B-reglas-pdf` | — | MT-01 … MT-18, MT-20, MT-22, MT-24, MT-27 … MT-30, MT-32, MT-33, MT-41 … MT-61 (MT-50 dentro de MT-53) · **v0.4.0 publicada** |
+| E5 – E9 | MT-62, MT-63 | MT-34, hecha en `feature/MT-34-idiomas` (falta la revisión del ucraniano por el conductor) | — | MT-01 … MT-18, MT-20, MT-22, MT-24, MT-27 … MT-30, MT-32, MT-33, MT-33B, MT-41 … MT-61 (MT-50 dentro de MT-53) · **v0.4.0 publicada** |
 
 **Límite WIP:** 1 tarjeta en curso y 1 en revisión.
 **Definición de Hecho (DoD):** compila · tests en verde · ktlint y Android Lint sin errores · textos en `strings.xml` (ES y UK) · probado en el móvil o el emulador · PR fusionado en `develop`.
@@ -366,11 +366,14 @@ Leyenda de tamaño: **S** ≤ 1 h · **M** 1–3 h · **L** 3–5 h · **XL** > 
 ## E6 · Idiomas → **v1.0**
 
 ### MT-34 · Idiomas · M · (antes MT-34 y MT-35) · *(pedido por Cristina el 22 nov 2026)*
-- [ ] En Ajustes, «Idioma de la app»: Español · Українська · Igual que el móvil. Se cambia al momento, sin tocar el idioma del móvil ni reiniciar la app, y se guarda aunque se cierre.
+- [x] En Ajustes, «Idioma de la app»: Español · Українська · Igual que el móvil. Se cambia al momento, sin tocar el idioma del móvil ni reiniciar la app, y se guarda aunque se cierre.
   - `locales_config.xml` y `AppCompatDelegate.setApplicationLocales` (en Android 13 también sale en Ajustes del sistema → Apps → Idioma).
   - Las fechas, los números y los países siguen el idioma elegido (ya usan `idiomaApp()`). El PDF, también.
-- [ ] `values-uk/strings.xml` completo. **Revisión por el conductor**, que es hablante nativo.
-- [ ] Lint `MissingTranslation` como error en la CI.
+- [x] `values-uk/strings.xml` completo (las mismas claves que el español; lo comprueba la CI).
+- [ ] **Revisión por el conductor**, que es hablante nativo.
+- [x] Lint `MissingTranslation` como error en la CI.
+- Hecho así: sin AppCompat. `IdiomaApp`: en Android 13+ usa el `LocaleManager` del sistema (idioma por app, sale también en Ajustes del sistema); en Android 8 a 12 lo guarda en `SharedPreferences` y lo aplica en `attachBaseContext` de la app y de las pantallas, y al cambiarlo también al contexto de la app (notificaciones, PDF y CSV). La sección «Idioma de la app» va la primera de Ajustes y cada idioma está escrito en su idioma.
+- Probado en el emulador (Android 13): cambia al momento, se mantiene al cerrar la app y «Igual que el móvil» lo quita. **Sin probar en Android 8 a 12** (no hay imagen de esas versiones en el PC).
 
 ---
 
@@ -501,15 +504,40 @@ Ordenadas por prioridad: primero lo pequeño que más nota en el día a día. Va
 
 ---
 
+## E9 · Comodidad para el conductor *(revisión de la app haciendo de camionero, 29 nov 2026)*
+
+> Un agente usó la app en el emulador como un conductor que no la conoce (con prisa, de noche, con guantes). Estas tarjetas salen de lo que encontró; las capturas se quedaron en el ordenador de desarrollo.
+
+### MT-62 · Inicio y «Lo que te queda» · M · (con un **bug**)
+- [ ] **Bug:** mientras descansa (sin jornada en curso), el descanso abierto no cuenta: tras 149 h en casa, Inicio decía «Descanso semanal: empezar como muy tarde el vie 27 nov» (ya pasado), «Diarios reducidos 1/3» y el informe «Plazo del semanal 199 h (límite 144 h)». Al iniciar la jornada se corrige solo. Causa: `plazoSiguienteSemanal` y los reducidos solo miran descansos cerrados. Un descanso en curso de 24 h o más cuenta ya como semanal: «Descanso semanal en curso desde …», el plazo cuenta desde él y los reducidos vuelven a 0.
+- [ ] «Cuándo salir»: tras un descanso largo, «Ya puedes salir cuando quieras» en vez de desaparecer; con una hora que deja menos de 9 h, decir por qué no vale («el descanso diario mínimo es 9 h») y avisar antes de poner el despertador.
+- [ ] Al pulsar «Iniciar jornada»: volver arriba, aviso corto «Jornada iniciada a las 21:14» y sin el error rojo «La hora de fin tiene que ser posterior…» antes de tocar nada. Al finalizar, «Jornada guardada: 530 km».
+- [ ] El botón principal (Iniciar / Finalizar jornada) siempre a la vista, sin bajar dos pantallas; ciudad, comunidad y observaciones en un «Más datos» plegable.
+- [ ] Pausas: «Iniciar pausa» deja elegir que empezó hace 0, 5, 10 o 15 min; una de menos de 1 min (pulsada por error) pregunta si se descarta.
+
+### MT-63 · Comodidad en toda la app · M
+- [ ] **Con guantes:** todo lo que se toca, de 48 dp como mínimo (mejor 56): las opciones de «Despertar antes de salir», «Quitar», ↺, «Salida ✎» (que sea un botón), las flechas de semana en Exportar e Historial, los 0/1/2/3 del ajuste de semanas y la papelera de los gastos.
+- [ ] **Teclado:** el campo que se escribe, siempre encima del teclado (en Salario, «Dieta, € por día» queda tapado), y «Siguiente» en el teclado para pasar de km a horas y minutos.
+- [ ] **País:** botones grandes con sus países habituales (ES, FR, DE…) encima del campo, y que el buscador se vacíe al tocarlo.
+- [ ] **Textos:** en el informe, «mínimo 9 h» en los descansos (no «límite») y la pausa «No verificado» explicada («Condujiste 7 h 26; a partir de 4 h 30 hace falta una pausa de 45 min…»); número y unidad sin partirse de línea («149 h 04 min», «9 год»).
+- [ ] **Salario:** aviso arriba si no está configurado («Pon tu nómina y tu dieta ↓») y «Deshacer» al borrar un gasto.
+- [ ] **Ucraniano:** un solo término para conducción («Керування», no «Водіння») y para viaje («Поїздка», no «Рейс»); fechas sin el año cuando es el actual. Junto con la revisión del conductor (MT-34).
+
+---
+
 ## Backlog futuro (sin planificar)
 
 - Lectura de ficheros `.DDD` de la tarjeta del conductor y comparar con lo apuntado. *El conductor ya probó a leerlos: registro de actividades en TLV, FID 0504, por días y en UTC. Hace falta un archivo reciente que coincida con lo apuntado.*
 - Rellenar país y comunidad autónoma con la ubicación al finalizar (idea del conductor). Ojo: `Geocoder` suele necesitar internet y la app no tiene ese permiso a propósito; habría que usar una tabla de fronteras sin conexión.
 - Conexión por Bluetooth al tacógrafo VDO (idea del conductor). Investigar antes: no se sabe si admite otro cliente además de VDO Driver.
-- Widget de la jornada en curso.
+- Widget de la jornada en curso, y botones en la notificación («Iniciar / Terminar pausa», «Finalizar jornada») para no abrir la app *(revisión del 29 nov)*.
 - Pasar de una pestaña a otra deslizando el dedo (la tiene su app, b20).
 - En Viajes, el descanso entre un viaje y el siguiente (la tiene su app, b20).
 - Art. 9 (ferri/tren) y art. 12 (excepciones) completos.
 - Multi-manning (30 h).
 - Gráficas mensuales.
+- Aviso de pausa por conducción («llevas unas 4 h 15 desde la última pausa») *(revisión del 29 nov)*. Ojo: sin los tramos de conducción solo se puede estimar.
+- Modo noche propio en la app (hoy sigue al del móvil) y pantalla encendida mientras se rellena un formulario *(revisión del 29 nov)*.
+- Recordatorio al cruzar una frontera para apuntar el país (lo pide el tacógrafo) *(revisión del 29 nov)*.
+- Ver las pausas dentro de la ficha de una jornada en Historial *(revisión del 29 nov)*.
 - Google Play (prueba cerrada).

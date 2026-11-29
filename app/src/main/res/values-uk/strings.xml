@@ -559,4 +559,7 @@
     <string name="pdf_jornadas_cumplen">Дотримано: %1$d</string>
     <string name="pdf_jornadas_se_pasan">Перевищено: %1$s</string>
     <string name="pdf_jornadas_sin_comprobar">Не перевірено: %1$d</string>
+    <!-- MT-34: idioma -->
+    <string name="ajustes_seccion_idioma">Мова програми</string>
+    <string name="idioma_movil">Як у телефоні</string>
 </resources>

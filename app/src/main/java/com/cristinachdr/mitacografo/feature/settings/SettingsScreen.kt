@@ -59,6 +59,7 @@ fun SettingsScreen(
         despertador = { SeccionDespertador() },
         ajusteSemanas = { SeccionAjusteSemanas(onAnadirDescanso = onAnadirDescanso) },
         copia = { SeccionCopia() },
+        idioma = { SeccionIdioma() },
     )
 }
 
@@ -95,6 +96,7 @@ fun SettingsContent(
     despertador: @Composable () -> Unit = {},
     ajusteSemanas: @Composable () -> Unit = {},
     copia: @Composable () -> Unit = {},
+    idioma: @Composable () -> Unit = {},
 ) {
     Column(
         modifier =
@@ -105,6 +107,11 @@ fun SettingsContent(
                 .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        // Lo primero, para encontrarlo aunque no se entienda el idioma que está puesto (MT-34).
+        Seccion(stringResource(R.string.ajustes_seccion_idioma))
+        idioma()
+
+        HorizontalDivider()
         Seccion(stringResource(R.string.ajustes_seccion_avisos))
         SeccionAvisos(estado = estado, acciones = acciones)
         permisos()

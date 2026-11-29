@@ -7,8 +7,8 @@ import java.time.ZoneId
 /**
  * Preferencias del conductor.
  *
- * El idioma no está aquí: lo gestiona Android con el idioma por app
- * (Ajustes del sistema → Apps → Mi Tacógrafo → Idioma).
+ * El idioma no está aquí: es del móvil y lo gestiona Android con el idioma por app (MT-34, `IdiomaApp`), que se
+ * cambia en Ajustes → «Idioma de la app» (y en Android 13+ también en Ajustes del sistema → Apps → Mi Tacógrafo).
  */
 data class Ajustes(
     val avisos: List<AvisoConfig> = AvisoConfig.POR_DEFECTO,

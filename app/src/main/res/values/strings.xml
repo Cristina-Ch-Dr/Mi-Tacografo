@@ -552,4 +552,7 @@
     <string name="pdf_jornadas_cumplen">Cumplen: %1$d</string>
     <string name="pdf_jornadas_se_pasan">Se pasan: %1$s</string>
     <string name="pdf_jornadas_sin_comprobar">Sin comprobar: %1$d</string>
+    <!-- MT-34: idioma -->
+    <string name="ajustes_seccion_idioma">Idioma de la app</string>
+    <string name="idioma_movil">Igual que el móvil</string>
 </resources>
