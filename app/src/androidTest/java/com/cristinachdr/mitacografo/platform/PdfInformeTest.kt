@@ -25,7 +25,9 @@ import java.time.ZoneId
 /**
  * T26 (MT-33B): el PDF de verdad, con `PdfDocument`, y contado con `PdfRenderer`. Datos inventados.
  *
- * Se lanza con `./gradlew :app:connectedDebugAndroidTest` con un emulador abierto.
+ * Se lanza con `./gradlew :app:connectedDebugAndroidTest` (lo hace la CI en un emulador limpio). Ojo: ese comando
+ * desinstala la app al terminar y borra sus datos; en un emulador con datos de verdad, instalar los dos APK y lanzar
+ * `adb shell am instrument -w com.cristinachdr.mitacografo.test/com.cristinachdr.mitacografo.HiltTestRunner`.
  */
 @RunWith(AndroidJUnit4::class)
 class PdfInformeTest {

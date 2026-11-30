@@ -65,19 +65,6 @@ internal abstract class DataModule {
 
     companion object {
         @Provides
-        @Singleton
-        fun provideDatabase(
-            @ApplicationContext context: Context,
-        ): AppDatabase = Room.databaseBuilder(context, AppDatabase::class.java, AppDatabase.NOMBRE).build()
-
-        /** Un único DataStore por archivo en toda la app (si hubiera dos, fallaría). */
-        @Provides
-        @Singleton
-        fun provideDataStore(
-            @ApplicationContext context: Context,
-        ): DataStore<Preferences> = PreferenceDataStoreFactory.create { context.preferencesDataStoreFile("ajustes") }
-
-        @Provides
         fun provideJornadaDao(database: AppDatabase): JornadaDao = database.jornadaDao()
 
         @Provides
@@ -89,4 +76,25 @@ internal abstract class DataModule {
         @Provides
         fun provideGastoDao(database: AppDatabase): GastoDao = database.gastoDao()
     }
+}
+
+/**
+ * Dónde se guardan los datos: la base de datos y los ajustes del móvil. Va aparte y es público para que los tests
+ * de la interfaz (MT-38) lo cambien por una base de datos en memoria y no toquen los datos de verdad.
+ */
+@Module
+@InstallIn(SingletonComponent::class)
+object AlmacenamientoModule {
+    @Provides
+    @Singleton
+    fun provideDatabase(
+        @ApplicationContext context: Context,
+    ): AppDatabase = Room.databaseBuilder(context, AppDatabase::class.java, AppDatabase.NOMBRE).build()
+
+    /** Un único DataStore por archivo en toda la app (si hubiera dos, fallaría). */
+    @Provides
+    @Singleton
+    fun provideDataStore(
+        @ApplicationContext context: Context,
+    ): DataStore<Preferences> = PreferenceDataStoreFactory.create { context.preferencesDataStoreFile("ajustes") }
 }

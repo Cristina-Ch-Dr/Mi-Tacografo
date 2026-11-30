@@ -64,3 +64,64 @@ jobs:
             **/build/reports/
             **/build/test-results/
           retention-days: 7
+
+  # Tests instrumentados (MT-38) en un emulador de la API mínima (26, Android 8) y de la última con imagen
+  # estable (36). Usan una base de datos en memoria (Hilt de pruebas), así que el emulador empieza limpio.
+  emulador:
+    name: Tests en emulador (API ${{ matrix.api }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - api: 26
+            target: default
+          - api: 36
+            target: google_apis
+
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v7
+
+      - name: Instalar JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            25
+
+      - name: Configurar Gradle (con caché)
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Dar permiso de ejecución a gradlew
+        run: chmod +x ./gradlew
+
+      # Sin KVM el emulador de Linux es demasiado lento.
+      - name: Activar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Compilar los APK de la app y de los tests
+        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
+
+      - name: Tests instrumentados
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: ./gradlew :app:connectedDebugAndroidTest
+
+      - name: Guardar informes
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: informes-emulador-api-${{ matrix.api }}
+          path: app/build/reports/androidTests/
+          retention-days: 7
