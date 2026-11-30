@@ -562,4 +562,24 @@
     <!-- MT-34: idioma -->
     <string name="ajustes_seccion_idioma">Мова програми</string>
     <string name="idioma_movil">Як у телефоні</string>
+    <!-- MT-62: Inicio -->
+    <string name="contador_semanal_en_curso">Тижневий відпочинок: триває з</string>
+    <string name="semanal_en_curso_normal">Ви вже маєте 45 год звичайного тижневого. Наступний — не пізніше ніж через 6 днів після закінчення цього.</string>
+    <string name="semanal_en_curso_reducido">Якщо виїдете раніше ніж через 45 год, це буде скорочений тижневий і його треба буде компенсувати. Наступний — не пізніше ніж через 6 днів після закінчення цього.</string>
+    <string name="cuando_salir_no_cumple">Не відповідає: щоденний відпочинок — мінімум 9 год.</string>
+    <string name="cuando_salir_corto_titulo">Цей виїзд не відповідає правилам</string>
+    <string name="cuando_salir_corto_texto">З цим часом ви відпочиваєте %1$s, а щоденний відпочинок має бути щонайменше 9 год. Все одно поставити будильник?</string>
+    <string name="cuando_salir_corto_poner">Все одно поставити</string>
+    <string name="cuando_salir_ya_puedes">Ви вже відпочили %1$s: можна виїжджати будь-коли.</string>
+    <string name="mas_datos">Більше даних (місто, регіон, примітки) ▾</string>
+    <string name="mas_datos_ocultar">Менше даних ▴</string>
+    <string name="inicio_jornada_iniciada">Робочий день почато о %1$s</string>
+    <string name="inicio_jornada_guardada">Робочий день збережено</string>
+    <string name="inicio_jornada_guardada_km">Робочий день збережено: %1$s км</string>
+    <string name="pausa_empezo_antes">Почалася раніше? Якщо забули натиснути, коли зупинилися:</string>
+    <string name="pausa_hace_min">%1$d хв тому</string>
+    <string name="pausa_corta_titulo">Скасувати перерву?</string>
+    <string name="pausa_corta_texto">Вона тривала менше хвилини: мабуть, ви натиснули випадково.</string>
+    <string name="pausa_corta_descartar">Скасувати</string>
+    <string name="pausa_corta_guardar">Зберегти</string>
 </resources>

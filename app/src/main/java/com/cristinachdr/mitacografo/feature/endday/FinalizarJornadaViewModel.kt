@@ -63,6 +63,8 @@ data class FinalizarJornadaUiState(
     val antesMinutos: String = "",
     val errorMinutosAntes: ErrorCampo? = null,
     val errores: Set<ErrorJornada> = emptySet(),
+    /** La hora de fin es la de ahora (no la ha tocado): se va moviendo sola cada minuto. */
+    val horaAutomatica: Boolean = true,
     /** Se calculan en vivo mientras el conductor escribe. */
     val kmRecorridos: Int? = null,
     val duracion: Duration? = null,
@@ -80,6 +82,13 @@ data class FinalizarJornadaUiState(
                 errorMinutos == null &&
                 errorMinutosAntes == null &&
                 errores.isEmpty()
+
+    /**
+     * Los errores que se enseñan (MT-62): recién iniciada la jornada, la hora de fin automática es la misma que la de
+     * inicio y salía «La hora de fin tiene que ser posterior…» sin haber tocado nada. Un minuto después ya no pasa.
+     */
+    val erroresVisibles: Set<ErrorJornada>
+        get() = if (horaAutomatica) errores - ErrorJornada.FIN_NO_POSTERIOR_AL_INICIO else errores
 
     /** Se puede apuntar la conducción «hasta ahora» si hay algo escrito y bien. */
     val puedeApuntar: Boolean
@@ -227,7 +236,7 @@ class FinalizarJornadaViewModel
         }
 
         private fun actualizar(cambio: FinalizarJornadaUiState.() -> FinalizarJornadaUiState) {
-            _uiState.update { it.cambio().validado() }
+            _uiState.update { it.cambio().copy(horaAutomatica = !horaElegida).validado() }
         }
 
         /** Valida los campos y recalcula km recorridos y duración con lo que hay escrito. */

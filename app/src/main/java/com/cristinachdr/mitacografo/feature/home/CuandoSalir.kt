@@ -140,6 +140,7 @@ private fun FilaSalida(
     acciones: AccionesDespertador,
 ) {
     var eligiendo by remember { mutableStateOf(false) }
+    var confirmarCorto by remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(
@@ -170,14 +171,39 @@ private fun FilaSalida(
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            // Una salida a mano que deja menos de 9 h: se dice por qué no vale (MT-62).
+            if (salida.corto) {
+                Text(
+                    stringResource(R.string.cuando_salir_no_cumple),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
         }
         FilledTonalButton(
-            onClick = { acciones.onPoner(salida.despertar) },
+            onClick = { if (salida.corto) confirmarCorto = true else acciones.onPoner(salida.despertar) },
             enabled = !salida.pasada,
             modifier = Modifier.heightIn(min = 48.dp),
         ) {
             Text(stringResource(R.string.accion_poner_despertador))
         }
+    }
+    if (confirmarCorto) {
+        AlertDialog(
+            onDismissRequest = { confirmarCorto = false },
+            title = { Text(stringResource(R.string.cuando_salir_corto_titulo)) },
+            text = { Text(stringResource(R.string.cuando_salir_corto_texto, textoDuracion(salida.descansoReal))) },
+            confirmButton = {
+                TextButton(onClick = {
+                    acciones.onPoner(salida.despertar)
+                    confirmarCorto = false
+                }) { Text(stringResource(R.string.cuando_salir_corto_poner), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmarCorto = false }) { Text(stringResource(R.string.accion_cancelar)) }
+            },
+        )
     }
     if (eligiendo) {
         DialogoHora(
@@ -292,3 +318,24 @@ private const val MAXIMO_MINUTOS = 240L
 @Composable
 private fun textoDiaYHora(hora: ZonedDateTime): String =
     "${hora.format(formatoDiaSemana())} ${hora.format(FormatoHora)}"
+
+/** Tras un descanso largo ya no hay hora de salida que esperar (MT-62): «ya puedes salir cuando quieras». */
+@Composable
+fun TarjetaYaPuedesSalir(
+    descansado: java.time.Duration,
+    modifier: Modifier = Modifier,
+) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primaryContainer),
+    ) {
+        Text(
+            stringResource(R.string.cuando_salir_ya_puedes, textoDuracion(descansado)),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(16.dp),
+        )
+    }
+}

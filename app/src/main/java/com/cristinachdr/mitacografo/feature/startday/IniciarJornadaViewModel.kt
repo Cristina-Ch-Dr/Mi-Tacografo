@@ -47,11 +47,20 @@ data class IniciarJornadaUiState(
     val propuestaDescanso: PropuestaDescanso? = null,
     val errorKm: ErrorCampo? = ErrorCampo.OBLIGATORIO,
     val errores: Set<ErrorJornada> = emptySet(),
+    /** La hora de inicio es la de ahora (no la ha tocado): se va moviendo sola cada minuto. */
+    val horaAutomatica: Boolean = true,
     val cargando: Boolean = true,
     val guardando: Boolean = false,
     /** Cuando pasa a `true`, la pantalla se cierra. */
     val guardado: Boolean = false,
 ) {
+    /**
+     * Los errores que se enseñan (MT-62): justo al finalizar una jornada, la hora de inicio automática es la misma que
+     * la de fin de la anterior; no se avisa hasta que pase el minuto o la cambie él.
+     */
+    val erroresVisibles: Set<ErrorJornada>
+        get() = if (horaAutomatica) errores - ErrorJornada.INICIO_ANTES_DEL_FIN_ANTERIOR else errores
+
     val puedeGuardar: Boolean get() = !cargando && !guardando && errorKm == null && errores.isEmpty()
 
     /** Lo que duraría el descanso propuesto, o `null` si la hora de inicio no es posterior. */
@@ -161,7 +170,7 @@ class IniciarJornadaViewModel
 
         /** Aplica un cambio y vuelve a validar al momento (validación "en vivo"). */
         private fun actualizar(cambio: IniciarJornadaUiState.() -> IniciarJornadaUiState) {
-            _uiState.update { it.cambio().validado() }
+            _uiState.update { it.cambio().copy(horaAutomatica = !horaElegida).validado() }
         }
 
         private fun IniciarJornadaUiState.validado(): IniciarJornadaUiState {

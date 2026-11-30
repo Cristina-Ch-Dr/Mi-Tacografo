@@ -11,7 +11,9 @@ import com.cristinachdr.mitacografo.domain.model.Descanso
 import com.cristinachdr.mitacografo.domain.model.Jornada
 import com.cristinachdr.mitacografo.domain.model.TipoDescanso
 import com.cristinachdr.mitacografo.domain.model.Viaje
+import com.cristinachdr.mitacografo.domain.usecase.AdelantarPausa
 import com.cristinachdr.mitacografo.domain.usecase.CambiarSalida
+import com.cristinachdr.mitacografo.domain.usecase.DescartarPausa
 import com.cristinachdr.mitacografo.domain.usecase.GuardarDescanso
 import com.cristinachdr.mitacografo.domain.usecase.IniciarPausa
 import com.cristinachdr.mitacografo.domain.usecase.ObtenerDescansos
@@ -68,6 +70,8 @@ class HomeViewModelTest {
             repo,
             IniciarPausa(descansos, repo, GuardarDescanso(descansos, reloj), reloj),
             TerminarPausa(descansos, reloj),
+            AdelantarPausa(descansos, repo, GuardarDescanso(descansos, reloj), reloj),
+            DescartarPausa(descansos),
             settings,
             PonerDespertador(settings, despertador, reloj),
             QuitarDespertador(settings, despertador),
@@ -347,5 +351,65 @@ class HomeViewModelTest {
             // Hora propia: las 22:15 de hoy, que aún no han pasado.
             vm.onHoraPropia(LocalTime.of(22, 15))
             assertEquals(hora(22, 15), despertador.puesto)
+        }
+
+    @Test
+    fun `una pausa pulsada por error pregunta antes y se puede descartar`() =
+        runTest {
+            val abierta = Jornada(id = 1, inicio = hora(6, 0), zonaInicio = madrid, kmInicio = 0)
+            val descansos = FakeDescansoRepository()
+            val vm = viewModel(Clock.fixed(hora(11, 0), madrid), abierta, descansos = descansos)
+            observar(vm)
+            vm.onIniciarPausa()
+
+            vm.onTerminarPausa()
+
+            assertTrue(vm.confirmarPausaCorta.value)
+            vm.onDescartarPausa()
+            assertFalse(vm.confirmarPausaCorta.value)
+            assertTrue(descansos.guardados.isEmpty())
+            assertNull(vm.uiState.value.pausa)
+        }
+
+    @Test
+    fun `la pausa empezo hace diez minutos`() =
+        runTest {
+            val abierta = Jornada(id = 1, inicio = hora(6, 0), zonaInicio = madrid, kmInicio = 0)
+            val vm = viewModel(Clock.fixed(hora(11, 0), madrid), abierta)
+            observar(vm)
+            vm.onIniciarPausa()
+
+            vm.onAdelantarPausa(10)
+
+            assertEquals(
+                hora(10, 50),
+                vm.uiState.value.pausa
+                    ?.desde
+                    ?.toInstant(),
+            )
+        }
+
+    @Test
+    fun `descansando en casa mas de 24 h ya es el semanal y no hay plazo pasado`() =
+        runTest {
+            val lunes =
+                Jornada(
+                    id = 1,
+                    inicio = hora(6, 0),
+                    zonaInicio = madrid,
+                    kmInicio = 0,
+                    fin = hora(16, 0),
+                    zonaFin = madrid,
+                    kmFin = 500,
+                    conduccionTacografo = Duration.ofHours(8),
+                )
+            // Miércoles a las 20:00: lleva 52 h descansando.
+            val vm = viewModel(Clock.fixed(hora(20, 0).plus(Duration.ofDays(2)), madrid), lunes)
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.semana.collect {} }
+
+            val semana = vm.semana.value!!
+            assertEquals(hora(16, 0), semana.semanalEnCursoDesde?.toInstant())
+            assertEquals(Duration.ofHours(52), semana.semanalEnCursoDura)
+            assertNull(semana.plazoSemanal)
         }
 }
