@@ -73,6 +73,7 @@ internal class DataStoreSettingsRepository
                         ?.toString(),
                 )
                 preferencias.guardar(Claves.COPIA_FRENADA, if (nuevos.copias.frenada) "1" else null)
+                preferencias.guardar(Claves.BIENVENIDA, if (nuevos.bienvenidaVista) "1" else null)
             }
         }
 
@@ -99,6 +100,7 @@ internal class DataStoreSettingsRepository
             val COPIA_JORNADAS = stringPreferencesKey("copia_jornadas_ultima")
             val COPIA_ULTIMA = stringPreferencesKey("copia_ultima_epoch_ms")
             val COPIA_FRENADA = stringPreferencesKey("copia_frenada")
+            val BIENVENIDA = stringPreferencesKey("bienvenida_vista")
         }
 
         private fun Preferences.aAjustes(): Ajustes =
@@ -142,6 +144,7 @@ internal class DataStoreSettingsRepository
                         ultimaCopia = this[Claves.COPIA_ULTIMA]?.toLongOrNull()?.let(Instant::ofEpochMilli),
                         frenada = this[Claves.COPIA_FRENADA] == "1",
                     ),
+                bienvenidaVista = this[Claves.BIENVENIDA] == "1",
             )
 
         private fun androidx.datastore.preferences.core.MutablePreferences.guardar(

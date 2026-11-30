@@ -9,7 +9,7 @@
 
 | 📥 Backlog | 📋 Por hacer | 🔨 En curso | 👀 Revisión | ✅ Hecho |
 |---|---|---|---|---|
-| E5 – E9 | — | MT-63, hecha en `feature/MT-63-comodidad` | — | MT-01 … MT-18, MT-20, MT-22, MT-24, MT-27 … MT-30, MT-32, MT-33, MT-33B, MT-34 (falta la revisión del ucraniano por el conductor), MT-41 … MT-62 (MT-50 dentro de MT-53) · **v0.4.0 publicada** |
+| E5 – E9 | MT-38, MT-39, MT-40 | MT-36, hecha en `feature/MT-36-primer-arranque` | — | MT-01 … MT-18, MT-20, MT-22, MT-24, MT-27 … MT-30, MT-32, MT-33, MT-33B, MT-34 (falta la revisión del ucraniano por el conductor), MT-41 … MT-63 (MT-50 dentro de MT-53) · **v0.4.0 publicada** |
 
 **Límite WIP:** 1 tarjeta en curso y 1 en revisión.
 **Definición de Hecho (DoD):** compila · tests en verde · ktlint y Android Lint sin errores · textos en `strings.xml` (ES y UK) · probado en el móvil o el emulador · PR fusionado en `develop`.
@@ -380,8 +380,14 @@ Leyenda de tamaño: **S** ≤ 1 h · **M** 1–3 h · **L** 3–5 h · **XL** > 
 ## E7 · Pulido y uso real → **v1.0**
 
 ### MT-36 · Primer arranque y accesibilidad · M · (antes MT-36 y MT-37)
-- [ ] Pantalla de bienvenida con el aviso legal y la petición de permisos (notificaciones y alarmas exactas).
-- [ ] Revisar tamaños táctiles, contraste y TalkBack. Probar con guantes y de noche con el tema oscuro.
+- [x] Pantalla de bienvenida con el aviso legal y la petición de permisos (notificaciones y alarmas exactas).
+- [x] Revisar tamaños táctiles, contraste y TalkBack. Probar con guantes y de noche con el tema oscuro.
+- Hecho así:
+  - Bienvenida en 3 pasos antes de la app: 1) qué es, el idioma y el aviso legal (§15) con la privacidad; 2) los permisos (la misma tarjeta de Ajustes, con «Ahora no»); 3) el país de la empresa y el de residencia. Se puede volver atrás y todo se cambia después en Ajustes.
+  - Sale solo en un móvil nuevo: `Ajustes.bienvenidaVista` (de este móvil, no va en la copia) y, si ya hay jornadas (quien actualiza desde una versión anterior), no sale aunque no se haya visto. La pantalla de carga sigue hasta saberlo, para que no parpadee.
+  - Ajustes termina con el aviso legal, la privacidad y la versión instalada.
+  - Accesibilidad: los tamaños ya se revisaron en MT-63; ahora ↺ y «Salida ✎» dicen a TalkBack lo que hacen, y los títulos de la bienvenida son encabezados. Los iconos sin descripción son decorativos (junto a un texto). Tema oscuro revisado en el emulador: se lee bien.
+  - Visto al probar: borrar los datos de la app (o desinstalarla) en Android 13 borra también las copias automáticas que la app guardó en Documentos. Las copias de «Guardar copia» que se comparten o se guardan en Descargas no se ven afectadas.
 
 ### MT-38 · Tests de UI y compatibilidad · L · (antes MT-38 y MT-38B)
 - [ ] Compose UI test: iniciar → finalizar jornada → aparece en el historial.

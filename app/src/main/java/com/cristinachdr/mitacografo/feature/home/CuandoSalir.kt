@@ -35,6 +35,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.cristinachdr.mitacografo.R
@@ -162,10 +166,14 @@ private fun FilaSalida(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.padding(vertical = 4.dp),
             ) {
+                val cambiar = stringResource(R.string.cuando_salir_cambiar_salida)
                 OutlinedButton(
                     onClick = { eligiendo = true },
                     contentPadding = PaddingValues(horizontal = 12.dp),
-                    modifier = Modifier.heightIn(min = ALTURA_TACTIL),
+                    modifier =
+                        Modifier
+                            .heightIn(min = ALTURA_TACTIL)
+                            .semantics { onClick(label = cambiar, action = null) },
                 ) {
                     Text(
                         stringResource(R.string.cuando_salir_salida, textoDiaYHora(salida.salida)) + " ✎",
@@ -173,12 +181,18 @@ private fun FilaSalida(
                     )
                 }
                 if (salida.manual) {
+                    val volver = stringResource(R.string.cuando_salir_volver_calculada)
                     OutlinedButton(
                         onClick = { acciones.onRestaurarSalida(salida.descanso) },
                         contentPadding = PaddingValues(0.dp),
-                        modifier = Modifier.size(ALTURA_TACTIL),
+                        modifier = Modifier.size(ALTURA_TACTIL).semantics { contentDescription = volver },
                     ) {
-                        Text("↺", style = MaterialTheme.typography.titleLarge)
+                        // TalkBack lee la descripción, no el símbolo.
+                        Text(
+                            "↺",
+                            style = MaterialTheme.typography.titleLarge,
+                            modifier = Modifier.clearAndSetSemantics {},
+                        )
                     }
                 }
             }

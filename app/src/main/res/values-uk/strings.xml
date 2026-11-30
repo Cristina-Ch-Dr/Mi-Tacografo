@@ -589,4 +589,21 @@
     <string name="salario_ir_como_cobras">Вказати в «Як вам платять» ↓</string>
     <string name="salario_gasto_borrado">Витрату видалено: %1$s</string>
     <string name="accion_deshacer">Повернути</string>
+    <string name="bienvenida_paso">Крок %1$d з %2$d</string>
+    <string name="bienvenida_titulo">Ласкаво просимо до Mi Tacógrafo</string>
+    <string name="bienvenida_que_es">Ваш записник робочих днів у телефоні: записуйте початок і кінець, км і керування з тахографа, а застосунок попередить, перш ніж ви перевищите ліміт, і підкаже, коли можна виїжджати.</string>
+    <string name="aviso_legal_titulo">Правове застереження</string>
+    <string name="aviso_privacidad">Ваші дані залишаються на цьому телефоні: застосунок не має доступу до інтернету, облікових записів чи реклами. Вони виходять лише в копіях і звітах, які ви самі зробите.</string>
+    <string name="bienvenida_entendido">Зрозуміло</string>
+    <string name="bienvenida_siguiente">Далі</string>
+    <string name="bienvenida_atras">Назад</string>
+    <string name="bienvenida_luego">Не зараз</string>
+    <string name="bienvenida_empezar">Почати</string>
+    <string name="bienvenida_permisos_titulo">Щоб сповіщення приходили</string>
+    <string name="bienvenida_permisos_texto">Застосунок попереджає вас перед лімітом робочого дня і працює як будильник. Для цього Android має дозволити йому надсилати сповіщення і ставити будильники на точний час. Натисніть «Увімкнути» там, де чогось бракує.</string>
+    <string name="bienvenida_paises_titulo">Ваші країни</string>
+    <string name="bienvenida_despues">Усе це можна змінити пізніше в Налаштуваннях.</string>
+    <string name="ajustes_version">Версія %1$s</string>
+    <string name="cuando_salir_cambiar_salida">змінити час виїзду</string>
+    <string name="cuando_salir_volver_calculada">Повернути розрахований час</string>
 </resources>
