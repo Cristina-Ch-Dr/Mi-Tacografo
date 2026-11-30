@@ -3,6 +3,7 @@ package com.cristinachdr.mitacografo.domain.rules
 import com.cristinachdr.mitacografo.domain.model.ClaseDescanso
 import com.cristinachdr.mitacografo.domain.model.Descanso
 import com.cristinachdr.mitacografo.domain.model.DescansoClasificado
+import com.cristinachdr.mitacografo.domain.model.ID_DESCANSO_EN_CURSO
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -79,7 +80,9 @@ internal fun calcularDeudas(contexto: ContextoReglas): List<Deuda> {
             }.toMap()
     val reducidos =
         contexto.clasificados.filter {
-            it.clase == ClaseDescanso.SEMANAL_REDUCIDO && it.descanso.fin != null
+            // El que lleva ahora mismo aún no ha terminado: su deuda no se sabe hasta que acabe (MT-62).
+            it.clase == ClaseDescanso.SEMANAL_REDUCIDO && it.descanso.fin != null &&
+                it.descanso.id != ID_DESCANSO_EN_CURSO
         }
 
     data class Abierta(

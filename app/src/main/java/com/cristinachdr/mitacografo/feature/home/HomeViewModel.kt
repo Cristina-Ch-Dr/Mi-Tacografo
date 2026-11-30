@@ -12,6 +12,7 @@ import com.cristinachdr.mitacografo.domain.model.SalidasManuales
 import com.cristinachdr.mitacografo.domain.model.calcularAvisos
 import com.cristinachdr.mitacografo.domain.model.cuandoSalir
 import com.cristinachdr.mitacografo.domain.model.descansoActual
+import com.cristinachdr.mitacografo.domain.model.descansoSemanalEnCurso
 import com.cristinachdr.mitacografo.domain.model.faltaCopia
 import com.cristinachdr.mitacografo.domain.model.plazoSiguienteSemanal
 import com.cristinachdr.mitacografo.domain.model.proximaVezALas
@@ -25,7 +26,9 @@ import com.cristinachdr.mitacografo.domain.rules.Deuda
 import com.cristinachdr.mitacografo.domain.rules.EstadoDeuda
 import com.cristinachdr.mitacografo.domain.rules.Intervalo
 import com.cristinachdr.mitacografo.domain.rules.ReglaId
+import com.cristinachdr.mitacografo.domain.usecase.AdelantarPausa
 import com.cristinachdr.mitacografo.domain.usecase.CambiarSalida
+import com.cristinachdr.mitacografo.domain.usecase.DescartarPausa
 import com.cristinachdr.mitacografo.domain.usecase.IniciarPausa
 import com.cristinachdr.mitacografo.domain.usecase.ObtenerDescansos
 import com.cristinachdr.mitacografo.domain.usecase.ObtenerInformeReglas
@@ -38,8 +41,10 @@ import com.cristinachdr.mitacografo.ui.reglas.peor
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
@@ -83,6 +88,8 @@ data class HomeUiState(
     val despertador: ZonedDateTime? = null,
     /** Fin de la última jornada: de él salen las salidas (y las que se cambian a mano). */
     val finUltima: Instant? = null,
+    /** Km de la última jornada terminada, para «Jornada guardada: 530 km» (MT-62). */
+    val kmUltima: Int? = null,
 )
 
 /** Una opción de «Cuándo salir», con las horas en la zona del móvil (la del reloj del conductor). */
@@ -144,9 +151,16 @@ data class ResumenSemanaUi(
     val estado: EstadoRegla?,
     /** Hasta cuándo puede empezar el siguiente semanal (en la zona del móvil); `null` si no se sabe. */
     val plazoSemanal: ZonedDateTime? = null,
+    /** Ya está en su descanso semanal (lleva 24 h o más sin jornada): desde cuándo (MT-62). */
+    val semanalEnCursoDesde: ZonedDateTime? = null,
+    /** Cuánto lleva de ese semanal: con menos de 45 h, si sale ahora será reducido. */
+    val semanalEnCursoDura: Duration? = null,
 )
 
 private const val UN_MINUTO_MS = 60_000L
+
+/** Una pausa más corta que esto seguramente se pulsó por error (MT-62). */
+private val PAUSA_MINIMA: Duration = Duration.ofMinutes(1)
 
 /**
  * Combina la jornada en curso (que viene de Room y cambia al iniciar o finalizar)
@@ -162,6 +176,8 @@ class HomeViewModel
         jornadas: JornadaRepository,
         private val iniciarPausa: IniciarPausa,
         private val terminarPausa: TerminarPausa,
+        private val adelantarPausa: AdelantarPausa,
+        private val descartarPausa: DescartarPausa,
         private val settings: SettingsRepository,
         private val ponerDespertador: PonerDespertador,
         private val quitarDespertador: QuitarDespertador,
@@ -175,11 +191,18 @@ class HomeViewModel
          * en esta semana o la anterior ni ningún semanal.
          */
         val semana: StateFlow<ResumenSemanaUi?> =
-            combine(obtenerInformeReglas(), obtenerDescansos()) { informe, clasificados ->
+            combine(obtenerInformeReglas(), obtenerDescansos(), jornadas.observarTodas(), cadaMinuto()) {
+                informe,
+                clasificados,
+                todas,
+                ahora,
+                ->
                 val lunes = LocalDate.now(clock).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
                 val esta = informe.semanas.find { it.lunes == lunes }
                 val anterior = informe.semanas.find { it.lunes == lunes.minusWeeks(1) }
-                val plazo = plazoSiguienteSemanal(clasificados)
+                // Si ya está en su semanal, el plazo del siguiente contará desde que acabe (MT-62).
+                val enCurso = descansoSemanalEnCurso(todas, clasificados.map { it.descanso }, ahora)
+                val plazo = if (enCurso == null) plazoSiguienteSemanal(clasificados) else null
                 if (esta == null && anterior == null && plazo == null) return@combine null
                 val cero = Intervalo.exacto(Duration.ZERO)
                 ResumenSemanaUi(
@@ -204,6 +227,8 @@ class HomeViewModel
                             .minByOrNull { it.fechaLimite },
                     estado = esta?.let { s -> (s.resultados + s.jornadas.flatMap { it.resultados }).peor() },
                     plazoSemanal = plazo?.atZone(clock.zone),
+                    semanalEnCursoDesde = enCurso?.inicio?.atZone(clock.zone),
+                    semanalEnCursoDura = enCurso?.duracion,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -232,6 +257,7 @@ class HomeViewModel
                                 emptyList()
                             },
                         finUltima = ultima?.first,
+                        kmUltima = ultima?.second?.kmRecorridos,
                         antelacion = ajustes.antelacionDespertador,
                         despertador = ajustes.despertador?.atZone(clock.zone),
                         faltanPaises = ajustes.paisEmpresa == null || ajustes.paisResidencia == null,
@@ -257,8 +283,36 @@ class HomeViewModel
             viewModelScope.launch { iniciarPausa() }
         }
 
+        /** Una pausa de menos de 1 min (pulsada por error) pregunta antes si se descarta (MT-62). */
+        private val _confirmarPausaCorta = MutableStateFlow(false)
+        val confirmarPausaCorta: StateFlow<Boolean> = _confirmarPausaCorta.asStateFlow()
+
         fun onTerminarPausa() {
+            val pausa = uiState.value.pausa
+            if (pausa != null && pausa.transcurrido < PAUSA_MINIMA) {
+                _confirmarPausaCorta.value = true
+                return
+            }
             viewModelScope.launch { terminarPausa() }
+        }
+
+        fun onDescartarPausa() {
+            _confirmarPausaCorta.value = false
+            viewModelScope.launch { descartarPausa() }
+        }
+
+        fun onGuardarPausaCorta() {
+            _confirmarPausaCorta.value = false
+            viewModelScope.launch { terminarPausa() }
+        }
+
+        fun onCancelarPausaCorta() {
+            _confirmarPausaCorta.value = false
+        }
+
+        /** «Empezó hace 5 / 10 / 15 min» (MT-62). */
+        fun onAdelantarPausa(minutos: Long) {
+            viewModelScope.launch { adelantarPausa(minutos) }
         }
 
         /** ⏰ de «Cuándo salir»: pone el despertador a esa hora. */

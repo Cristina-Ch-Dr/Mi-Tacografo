@@ -191,3 +191,37 @@ class ProponerDescansoPrevio
             return PropuestaDescanso(desde = fin, zona = ultima.zonaFin ?: ultima.zonaInicio, pais = ultima.paisFin)
         }
     }
+
+/**
+ * Caso de uso: la pausa en curso empezó antes (MT-62). Si se le olvidó pulsar «Iniciar pausa» al aparcar, dice que
+ * empezó hace [minutos] y la pausa se mueve a esa hora (nunca antes del inicio de la jornada ni encima de otro
+ * descanso).
+ */
+class AdelantarPausa
+    @Inject
+    constructor(
+        private val descansos: DescansoRepository,
+        private val jornadas: JornadaRepository,
+        private val guardarDescanso: GuardarDescanso,
+        private val clock: Clock,
+    ) {
+        suspend operator fun invoke(minutos: Long): ResultadoDescanso<Long> {
+            val pausa =
+                descansos.obtenerEnCurso() ?: return ResultadoDescanso.Invalido(ErrorDescanso.SIN_PAUSA_EN_CURSO)
+            val jornada = jornadas.obtenerAbierta()
+            val deseado = clock.instant().minus(java.time.Duration.ofMinutes(minutos))
+            val inicio = jornada?.inicio?.let { maxOf(it, deseado) } ?: deseado
+            return guardarDescanso(pausa.copy(inicio = inicio))
+        }
+    }
+
+/** Caso de uso: quitar la pausa en curso (pulsada por error, MT-62). */
+class DescartarPausa
+    @Inject
+    constructor(
+        private val descansos: DescansoRepository,
+    ) {
+        suspend operator fun invoke() {
+            descansos.obtenerEnCurso()?.let { descansos.borrar(it.id) }
+        }
+    }

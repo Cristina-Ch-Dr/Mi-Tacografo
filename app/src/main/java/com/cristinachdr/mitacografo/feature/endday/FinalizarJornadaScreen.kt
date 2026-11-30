@@ -38,6 +38,7 @@ import com.cristinachdr.mitacografo.ui.components.CampoPais
 import com.cristinachdr.mitacografo.ui.components.CampoRegion
 import com.cristinachdr.mitacografo.ui.components.CampoTexto
 import com.cristinachdr.mitacografo.ui.components.ListaErrores
+import com.cristinachdr.mitacografo.ui.components.MasDatos
 import com.cristinachdr.mitacografo.ui.formatoFecha
 import com.cristinachdr.mitacografo.ui.textoDuracion
 import com.cristinachdr.mitacografo.ui.textoKm
@@ -158,19 +159,24 @@ fun FinalizarJornadaContent(
             etiqueta = stringResource(R.string.campo_pais),
             preferencias = estado.paises,
         )
-        CampoRegion(pais = estado.pais, valor = estado.region, onCambio = acciones.onRegion)
-        CampoTexto(
-            valor = estado.ciudad,
-            onCambio = acciones.onCiudad,
-            etiqueta = stringResource(R.string.campo_ciudad),
-        )
-        CampoTexto(
-            valor = estado.observaciones,
-            onCambio = acciones.onObservaciones,
-            etiqueta = stringResource(R.string.campo_observaciones),
-            unaLinea = false,
-        )
-        ListaErrores(estado.errores)
+        // Lo de cada día arriba; lo demás, plegado (MT-62).
+        MasDatos(
+            abierto = estado.ciudad.isNotBlank() || estado.observaciones.isNotBlank() || estado.region.isNotBlank(),
+        ) {
+            CampoRegion(pais = estado.pais, valor = estado.region, onCambio = acciones.onRegion)
+            CampoTexto(
+                valor = estado.ciudad,
+                onCambio = acciones.onCiudad,
+                etiqueta = stringResource(R.string.campo_ciudad),
+            )
+            CampoTexto(
+                valor = estado.observaciones,
+                onCambio = acciones.onObservaciones,
+                etiqueta = stringResource(R.string.campo_observaciones),
+                unaLinea = false,
+            )
+        }
+        ListaErrores(estado.erroresVisibles)
         BigButton(
             text = stringResource(R.string.accion_finalizar_jornada),
             onClick = acciones.onFinalizar,

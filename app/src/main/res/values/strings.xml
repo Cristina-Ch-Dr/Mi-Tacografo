@@ -555,4 +555,24 @@
     <!-- MT-34: idioma -->
     <string name="ajustes_seccion_idioma">Idioma de la app</string>
     <string name="idioma_movil">Igual que el móvil</string>
+    <!-- MT-62: Inicio -->
+    <string name="contador_semanal_en_curso">Descanso semanal: en curso desde el</string>
+    <string name="semanal_en_curso_normal">Ya tienes las 45 h de un semanal normal. El siguiente, como muy tarde 6 días después de terminar este.</string>
+    <string name="semanal_en_curso_reducido">Si sales antes de 45 h, será un semanal reducido y habrá que compensarlo. El siguiente, como muy tarde 6 días después de terminar este.</string>
+    <string name="cuando_salir_no_cumple">No cumple: el descanso diario mínimo es 9 h.</string>
+    <string name="cuando_salir_corto_titulo">Esta salida no cumple</string>
+    <string name="cuando_salir_corto_texto">Con esta hora descansas %1$s y el descanso diario tiene que ser de 9 h como mínimo. ¿Poner el despertador igualmente?</string>
+    <string name="cuando_salir_corto_poner">Poner igualmente</string>
+    <string name="cuando_salir_ya_puedes">Ya has descansado %1$s: puedes salir cuando quieras.</string>
+    <string name="mas_datos">Más datos (ciudad, comunidad, observaciones) ▾</string>
+    <string name="mas_datos_ocultar">Menos datos ▴</string>
+    <string name="inicio_jornada_iniciada">Jornada iniciada a las %1$s</string>
+    <string name="inicio_jornada_guardada">Jornada guardada</string>
+    <string name="inicio_jornada_guardada_km">Jornada guardada: %1$s km</string>
+    <string name="pausa_empezo_antes">¿Empezó antes? Si se te olvidó pulsar al parar:</string>
+    <string name="pausa_hace_min">Hace %1$d min</string>
+    <string name="pausa_corta_titulo">¿Descartar la pausa?</string>
+    <string name="pausa_corta_texto">Ha durado menos de un minuto: seguramente la pulsaste sin querer.</string>
+    <string name="pausa_corta_descartar">Descartar</string>
+    <string name="pausa_corta_guardar">Guardarla</string>
 </resources>

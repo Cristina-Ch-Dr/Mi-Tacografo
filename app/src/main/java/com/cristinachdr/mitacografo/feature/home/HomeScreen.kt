@@ -2,8 +2,11 @@ package com.cristinachdr.mitacografo.feature.home
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,7 +19,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -25,9 +30,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.StrokeCap
@@ -55,6 +64,7 @@ import com.cristinachdr.mitacografo.ui.reglas.ChipEstado
 import com.cristinachdr.mitacografo.ui.textoDuracion
 import com.cristinachdr.mitacografo.ui.textoKm
 import com.cristinachdr.mitacografo.ui.theme.MiTacografoTheme
+import kotlinx.coroutines.delay
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -74,11 +84,24 @@ fun HomeScreen(
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
     val semana by viewModel.semana.collectAsStateWithLifecycle()
+    val scroll = rememberScrollState()
+    val confirmacion = confirmacionJornada(estado, scroll)
+    val pausaCorta by viewModel.confirmarPausaCorta.collectAsStateWithLifecycle()
+    if (pausaCorta) {
+        DialogoPausaCorta(
+            onDescartar = viewModel::onDescartarPausa,
+            onGuardar = viewModel::onGuardarPausaCorta,
+            onCancelar = viewModel::onCancelarPausaCorta,
+        )
+    }
     HomeContent(
         state = estado,
         modifier = modifier,
+        scroll = scroll,
+        confirmacion = confirmacion,
         onIniciarPausa = viewModel::onIniciarPausa,
         onTerminarPausa = viewModel::onTerminarPausa,
+        onAdelantarPausa = viewModel::onAdelantarPausa,
         onAjustes = onAjustes,
         permisos = { EstadoPermisosAvisos(soloSiFalta = true) },
         semana = semana,
@@ -170,23 +193,27 @@ fun HomeContent(
     modifier: Modifier = Modifier,
     onIniciarPausa: () -> Unit = {},
     onTerminarPausa: () -> Unit = {},
+    onAdelantarPausa: (Long) -> Unit = {},
     onAjustes: () -> Unit = {},
     permisos: @Composable () -> Unit = {},
     semana: ResumenSemanaUi? = null,
     onInforme: (LocalDate) -> Unit = {},
     onAnadirJornada: () -> Unit = {},
     despertador: AccionesDespertador = AccionesDespertador(),
+    scroll: ScrollState = rememberScrollState(),
+    confirmacion: String? = null,
     formulario: @Composable () -> Unit = {},
 ) {
     Column(
         modifier =
             modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scroll)
                 .imePadding()
                 .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        confirmacion?.let { Confirmacion(it) }
         // Solo aparece si faltan permisos para que los avisos lleguen.
         permisos()
         avisosInicio(state, semana?.plazoSemanal).forEach { TarjetaAviso(it) }
@@ -204,16 +231,22 @@ fun HomeContent(
         )
 
         val jornada = state.jornada
+        // El formulario justo debajo del estado, para no tener que bajar a buscar el botón (MT-62).
         if (jornada == null) {
             SinJornadaCard(state.descanso)
-            KmHoyYViaje(state)
-            if (state.salidas.isNotEmpty()) TarjetaCuandoSalir(state, despertador)
+            val descansado = state.descanso?.transcurrido
+            when {
+                state.salidas.isNotEmpty() -> TarjetaCuandoSalir(state, despertador)
+                descansado != null && descansado >= MINIMO_DIARIO -> TarjetaYaPuedesSalir(descansado)
+            }
             TarjetaFormulario(stringResource(R.string.accion_iniciar_jornada), formulario)
+            KmHoyYViaje(state)
         } else {
             JornadaEnCursoCard(jornada, state.pausa)
-            KmHoyYViaje(state)
             BotonPausa(enPausa = state.pausa != null, onIniciar = onIniciarPausa, onTerminar = onTerminarPausa)
+            state.pausa?.takeIf { it.transcurrido < MINUTOS_PARA_ADELANTAR }?.let { AdelantarPausa(onAdelantarPausa) }
             TarjetaFormulario(stringResource(R.string.accion_finalizar_jornada), formulario)
+            KmHoyYViaje(state)
         }
         // Para pasar lo que está en el tacógrafo o en la libreta pero no en la app (MT-47, MT-52).
         OutlinedButton(onClick = onAnadirJornada, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
@@ -227,6 +260,70 @@ fun HomeContent(
                 conduccionApuntadaEn = jornada?.conduccionApuntadaEn,
                 onInforme = { onInforme(it.lunes) },
             )
+        }
+    }
+}
+
+/**
+ * «Jornada iniciada a las 21:14» o «Jornada guardada: 530 km» durante unos segundos al iniciar o finalizar (MT-62),
+ * y la pantalla vuelve arriba. Antes no se decía nada: la pantalla cambiaba y se quedaba a media altura.
+ */
+@Composable
+private fun confirmacionJornada(
+    estado: HomeUiState,
+    scroll: ScrollState,
+): String? {
+    val enCurso = estado.jornada != null
+    var anterior by remember { mutableStateOf<Boolean?>(null) }
+    // Qué se confirma; el texto se arma con el estado de cada momento, porque los km de la jornada recién
+    // terminada llegan un instante después de que deje de estar en curso.
+    var confirmar by remember { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(enCurso) {
+        val antes = anterior
+        anterior = enCurso
+        // La primera vez (al abrir la app) no hay cambio que confirmar.
+        if (antes == null || antes == enCurso) return@LaunchedEffect
+        confirmar = enCurso
+        scroll.animateScrollTo(0)
+        delay(SEGUNDOS_CONFIRMACION * 1_000L)
+        confirmar = null
+    }
+    return when (confirmar) {
+        true -> {
+            estado.jornada?.inicio?.let { stringResource(R.string.inicio_jornada_iniciada, it.format(FormatoHora)) }
+        }
+
+        false -> {
+            estado.kmUltima?.let { stringResource(R.string.inicio_jornada_guardada_km, textoKm(it)) }
+                ?: stringResource(R.string.inicio_jornada_guardada)
+        }
+
+        null -> {
+            null
+        }
+    }
+}
+
+private const val SEGUNDOS_CONFIRMACION = 6
+
+@Composable
+private fun Confirmacion(
+    texto: String,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+    ) {
+        Row(
+            Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(Icons.Filled.CheckCircle, contentDescription = null, modifier = Modifier.size(28.dp))
+            Text(texto, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -404,6 +501,24 @@ private fun LoQueQueda(
             semana.reducidos?.let {
                 ContadorCuenta(stringResource(R.string.contador_reducidos), it, MAXIMO_REDUCIDOS)
             }
+            semana.semanalEnCursoDesde?.let { desde ->
+                Column {
+                    Text(stringResource(R.string.contador_semanal_en_curso), style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        textoDiaHora(desde),
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    val reducido = (semana.semanalEnCursoDura ?: Duration.ZERO) < SEMANAL_NORMAL
+                    Text(
+                        stringResource(
+                            if (reducido) R.string.semanal_en_curso_reducido else R.string.semanal_en_curso_normal,
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
             semana.plazoSemanal?.let { plazo ->
                 Column {
                     Text(stringResource(R.string.contador_semanal), style = MaterialTheme.typography.bodyLarge)
@@ -435,6 +550,8 @@ private fun LoQueQueda(
 }
 
 private val LIMITE_SEMANA: Duration = Duration.ofHours(56)
+private val SEMANAL_NORMAL: Duration = Duration.ofHours(45)
+private val MINIMO_DIARIO: Duration = Duration.ofHours(9)
 private val LIMITE_DOS_SEMANAS: Duration = Duration.ofHours(90)
 private const val MAXIMO_AMPLIADAS = 2
 private const val MAXIMO_REDUCIDOS = 3
@@ -671,6 +788,42 @@ private fun AvisoCopia(
             }
         }
     }
+}
+
+/** Recién iniciada la pausa: «¿Empezó antes?» con −5, −10 y −15 min (MT-62), por si se le olvidó pulsar al aparcar. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AdelantarPausa(
+    onAdelantar: (Long) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(stringResource(R.string.pausa_empezo_antes), style = MaterialTheme.typography.bodyLarge)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(5L, 10L, 15L).forEach { minutos ->
+                OutlinedButton(onClick = { onAdelantar(minutos) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.pausa_hace_min, minutos), style = MaterialTheme.typography.titleMedium)
+                }
+            }
+        }
+    }
+}
+
+private val MINUTOS_PARA_ADELANTAR: Duration = Duration.ofMinutes(3)
+
+@Composable
+private fun DialogoPausaCorta(
+    onDescartar: () -> Unit,
+    onGuardar: () -> Unit,
+    onCancelar: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onCancelar,
+        title = { Text(stringResource(R.string.pausa_corta_titulo)) },
+        text = { Text(stringResource(R.string.pausa_corta_texto)) },
+        confirmButton = { TextButton(onClick = onDescartar) { Text(stringResource(R.string.pausa_corta_descartar)) } },
+        dismissButton = { TextButton(onClick = onGuardar) { Text(stringResource(R.string.pausa_corta_guardar)) } },
+    )
 }
 
 /** «Iniciar pausa» o «Terminar pausa»: secundario (con borde) para no confundirlo con «Finalizar jornada». */

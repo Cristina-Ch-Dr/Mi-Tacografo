@@ -9,7 +9,7 @@
 
 | 📥 Backlog | 📋 Por hacer | 🔨 En curso | 👀 Revisión | ✅ Hecho |
 |---|---|---|---|---|
-| E5 – E9 | MT-62, MT-63 | MT-34, hecha en `feature/MT-34-idiomas` (falta la revisión del ucraniano por el conductor) | — | MT-01 … MT-18, MT-20, MT-22, MT-24, MT-27 … MT-30, MT-32, MT-33, MT-33B, MT-41 … MT-61 (MT-50 dentro de MT-53) · **v0.4.0 publicada** |
+| E5 – E9 | MT-63 | MT-62, hecha en `feature/MT-62-inicio` | — | MT-01 … MT-18, MT-20, MT-22, MT-24, MT-27 … MT-30, MT-32, MT-33, MT-33B, MT-34 (falta la revisión del ucraniano por el conductor), MT-41 … MT-61 (MT-50 dentro de MT-53) · **v0.4.0 publicada** |
 
 **Límite WIP:** 1 tarjeta en curso y 1 en revisión.
 **Definición de Hecho (DoD):** compila · tests en verde · ktlint y Android Lint sin errores · textos en `strings.xml` (ES y UK) · probado en el móvil o el emulador · PR fusionado en `develop`.
@@ -509,11 +509,15 @@ Ordenadas por prioridad: primero lo pequeño que más nota en el día a día. Va
 > Un agente usó la app en el emulador como un conductor que no la conoce (con prisa, de noche, con guantes). Estas tarjetas salen de lo que encontró; las capturas se quedaron en el ordenador de desarrollo.
 
 ### MT-62 · Inicio y «Lo que te queda» · M · (con un **bug**)
-- [ ] **Bug:** mientras descansa (sin jornada en curso), el descanso abierto no cuenta: tras 149 h en casa, Inicio decía «Descanso semanal: empezar como muy tarde el vie 27 nov» (ya pasado), «Diarios reducidos 1/3» y el informe «Plazo del semanal 199 h (límite 144 h)». Al iniciar la jornada se corrige solo. Causa: `plazoSiguienteSemanal` y los reducidos solo miran descansos cerrados. Un descanso en curso de 24 h o más cuenta ya como semanal: «Descanso semanal en curso desde …», el plazo cuenta desde él y los reducidos vuelven a 0.
-- [ ] «Cuándo salir»: tras un descanso largo, «Ya puedes salir cuando quieras» en vez de desaparecer; con una hora que deja menos de 9 h, decir por qué no vale («el descanso diario mínimo es 9 h») y avisar antes de poner el despertador.
-- [ ] Al pulsar «Iniciar jornada»: volver arriba, aviso corto «Jornada iniciada a las 21:14» y sin el error rojo «La hora de fin tiene que ser posterior…» antes de tocar nada. Al finalizar, «Jornada guardada: 530 km».
-- [ ] El botón principal (Iniciar / Finalizar jornada) siempre a la vista, sin bajar dos pantallas; ciudad, comunidad y observaciones en un «Más datos» plegable.
-- [ ] Pausas: «Iniciar pausa» deja elegir que empezó hace 0, 5, 10 o 15 min; una de menos de 1 min (pulsada por error) pregunta si se descarta.
+- [x] **Bug:** mientras descansa (sin jornada en curso), el descanso abierto no cuenta: tras 149 h en casa, Inicio decía «Descanso semanal: empezar como muy tarde el vie 27 nov» (ya pasado), «Diarios reducidos 1/3» y el informe «Plazo del semanal 199 h (límite 144 h)». Al iniciar la jornada se corrige solo. Causa: `plazoSiguienteSemanal` y los reducidos solo miran descansos cerrados. Un descanso en curso de 24 h o más cuenta ya como semanal: «Descanso semanal en curso desde …», el plazo cuenta desde él y los reducidos vuelven a 0.
+- [x] «Cuándo salir»: tras un descanso largo, «Ya puedes salir cuando quieras» en vez de desaparecer; con una hora que deja menos de 9 h, decir por qué no vale («el descanso diario mínimo es 9 h») y avisar antes de poner el despertador.
+- [x] Al pulsar «Iniciar jornada»: volver arriba, aviso corto «Jornada iniciada a las 21:14» y sin el error rojo «La hora de fin tiene que ser posterior…» antes de tocar nada. Al finalizar, «Jornada guardada: 530 km».
+- [x] El botón principal (Iniciar / Finalizar jornada) siempre a la vista, sin bajar dos pantallas; ciudad, comunidad y observaciones en un «Más datos» plegable.
+- [x] Pausas: «Iniciar pausa» deja elegir que empezó hace 0, 5, 10 o 15 min; una de menos de 1 min (pulsada por error) pregunta si se descarta.
+- Hecho así: `descansoSemanalEnCurso` (dominio): sin jornada en curso y con 24 h o más desde la última, ese descanso entra en las reglas como un semanal que acaba «ahora» (sin inventarse su deuda mientras no termine). En «Lo que te queda» sale «Descanso semanal: en curso desde el …» con lo que significa (normal o, si sale antes de 45 h, reducido) en vez de un plazo ya pasado.
+- El formulario de iniciar o finalizar va justo debajo del estado; ciudad, comunidad y observaciones en «Más datos ▾» (abierto si ya hay algo escrito). La hora automática no da error hasta que pase el minuto. Al iniciar o finalizar, la pantalla vuelve arriba y sale «Jornada iniciada a las 22:13» o «Jornada guardada: 21 km» durante 6 s.
+- Pausas: casos de uso `AdelantarPausa` y `DescartarPausa`.
+- Probado en el emulador con la copia real del conductor: con 150 h de descanso, «en curso desde el lun 23 nov 16:08», reducidos 0/3 y «Ya has descansado 150 h 04 min: puedes salir cuando quieras»; iniciar y finalizar con su aviso; la pausa pulsada por error se descarta; una salida a las 06:15 dice «No cumple» y pide confirmar el despertador. Después se restauró su copia.
 
 ### MT-63 · Comodidad en toda la app · M
 - [ ] **Con guantes:** todo lo que se toca, de 48 dp como mínimo (mejor 56): las opciones de «Despertar antes de salir», «Quitar», ↺, «Salida ✎» (que sea un botón), las flechas de semana en Exportar e Historial, los 0/1/2/3 del ajuste de semanas y la papelera de los gastos.
