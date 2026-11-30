@@ -47,6 +47,7 @@ import com.cristinachdr.mitacografo.domain.model.lugar
 import com.cristinachdr.mitacografo.ui.FormatoHora
 import com.cristinachdr.mitacografo.ui.components.CampoFechaHora
 import com.cristinachdr.mitacografo.ui.components.ListaErroresDescanso
+import com.cristinachdr.mitacografo.ui.format
 import com.cristinachdr.mitacografo.ui.formatoDiaSemana
 import com.cristinachdr.mitacografo.ui.formatoFecha
 import com.cristinachdr.mitacografo.ui.nombre

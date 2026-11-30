@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -47,6 +48,9 @@ import com.cristinachdr.mitacografo.domain.model.agruparPorSemana
 import com.cristinachdr.mitacografo.domain.model.lugar
 import com.cristinachdr.mitacografo.domain.model.porViaje
 import com.cristinachdr.mitacografo.ui.FormatoHora
+import com.cristinachdr.mitacografo.ui.components.ICONO_FLECHA
+import com.cristinachdr.mitacografo.ui.components.TAMANO_FLECHA
+import com.cristinachdr.mitacografo.ui.format
 import com.cristinachdr.mitacografo.ui.formatoDiaSemana
 import com.cristinachdr.mitacografo.ui.formatoFecha
 import com.cristinachdr.mitacografo.ui.nombre
@@ -216,10 +220,11 @@ private fun SelectorSemana(
         Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = onAnterior, enabled = estado.hayAnterior) {
+        IconButton(onClick = onAnterior, enabled = estado.hayAnterior, modifier = Modifier.size(TAMANO_FLECHA)) {
             Icon(
                 Icons.AutoMirrored.Filled.KeyboardArrowLeft,
                 contentDescription = stringResource(R.string.resumen_anterior),
+                modifier = Modifier.size(ICONO_FLECHA),
             )
         }
         Text(
@@ -234,10 +239,11 @@ private fun SelectorSemana(
             textAlign = TextAlign.Center,
             modifier = Modifier.weight(1f),
         )
-        IconButton(onClick = onSiguiente, enabled = estado.haySiguiente) {
+        IconButton(onClick = onSiguiente, enabled = estado.haySiguiente, modifier = Modifier.size(TAMANO_FLECHA)) {
             Icon(
                 Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = stringResource(R.string.resumen_siguiente),
+                modifier = Modifier.size(ICONO_FLECHA),
             )
         }
     }

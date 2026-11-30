@@ -27,6 +27,7 @@ import com.cristinachdr.mitacografo.domain.rules.Deuda
 import com.cristinachdr.mitacografo.domain.rules.EstadoDeuda
 import com.cristinachdr.mitacografo.domain.rules.InformeJornada
 import com.cristinachdr.mitacografo.domain.rules.Resultado
+import com.cristinachdr.mitacografo.ui.format
 import com.cristinachdr.mitacografo.ui.formatoDiaSemana
 import com.cristinachdr.mitacografo.ui.formatoFecha
 import com.cristinachdr.mitacografo.ui.reglas.ChipEstado
@@ -36,6 +37,8 @@ import com.cristinachdr.mitacografo.ui.reglas.nombre
 import com.cristinachdr.mitacografo.ui.reglas.peor
 import com.cristinachdr.mitacografo.ui.reglas.texto
 import com.cristinachdr.mitacografo.ui.reglas.textoIntervalo
+import com.cristinachdr.mitacografo.ui.reglas.textoMotivo
+import com.cristinachdr.mitacografo.ui.reglas.textoValor
 import com.cristinachdr.mitacografo.ui.textoDuracion
 
 @Composable
@@ -137,7 +140,7 @@ private fun FilaRegla(
             }
             if (resultado is Resultado.NoVerificado) {
                 Text(
-                    stringResource(resultado.motivo.texto),
+                    stringResource(resultado.textoMotivo),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -160,7 +163,7 @@ private fun valor(resultado: Resultado): String? {
     return when {
         valor != null && limite != null -> {
             stringResource(
-                R.string.informe_valor,
+                resultado.regla.textoValor,
                 textoIntervalo(valor),
                 textoDuracion(limite),
             )

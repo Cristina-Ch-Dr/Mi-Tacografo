@@ -9,7 +9,7 @@
 
 | 📥 Backlog | 📋 Por hacer | 🔨 En curso | 👀 Revisión | ✅ Hecho |
 |---|---|---|---|---|
-| E5 – E9 | MT-63 | MT-62, hecha en `feature/MT-62-inicio` | — | MT-01 … MT-18, MT-20, MT-22, MT-24, MT-27 … MT-30, MT-32, MT-33, MT-33B, MT-34 (falta la revisión del ucraniano por el conductor), MT-41 … MT-61 (MT-50 dentro de MT-53) · **v0.4.0 publicada** |
+| E5 – E9 | — | MT-63, hecha en `feature/MT-63-comodidad` | — | MT-01 … MT-18, MT-20, MT-22, MT-24, MT-27 … MT-30, MT-32, MT-33, MT-33B, MT-34 (falta la revisión del ucraniano por el conductor), MT-41 … MT-62 (MT-50 dentro de MT-53) · **v0.4.0 publicada** |
 
 **Límite WIP:** 1 tarjeta en curso y 1 en revisión.
 **Definición de Hecho (DoD):** compila · tests en verde · ktlint y Android Lint sin errores · textos en `strings.xml` (ES y UK) · probado en el móvil o el emulador · PR fusionado en `develop`.
@@ -520,12 +520,20 @@ Ordenadas por prioridad: primero lo pequeño que más nota en el día a día. Va
 - Probado en el emulador con la copia real del conductor: con 150 h de descanso, «en curso desde el lun 23 nov 16:08», reducidos 0/3 y «Ya has descansado 150 h 04 min: puedes salir cuando quieras»; iniciar y finalizar con su aviso; la pausa pulsada por error se descarta; una salida a las 06:15 dice «No cumple» y pide confirmar el despertador. Después se restauró su copia.
 
 ### MT-63 · Comodidad en toda la app · M
-- [ ] **Con guantes:** todo lo que se toca, de 48 dp como mínimo (mejor 56): las opciones de «Despertar antes de salir», «Quitar», ↺, «Salida ✎» (que sea un botón), las flechas de semana en Exportar e Historial, los 0/1/2/3 del ajuste de semanas y la papelera de los gastos.
-- [ ] **Teclado:** el campo que se escribe, siempre encima del teclado (en Salario, «Dieta, € por día» queda tapado), y «Siguiente» en el teclado para pasar de km a horas y minutos.
-- [ ] **País:** botones grandes con sus países habituales (ES, FR, DE…) encima del campo, y que el buscador se vacíe al tocarlo.
-- [ ] **Textos:** en el informe, «mínimo 9 h» en los descansos (no «límite») y la pausa «No verificado» explicada («Condujiste 7 h 26; a partir de 4 h 30 hace falta una pausa de 45 min…»); número y unidad sin partirse de línea («149 h 04 min», «9 год»).
-- [ ] **Salario:** aviso arriba si no está configurado («Pon tu nómina y tu dieta ↓») y «Deshacer» al borrar un gasto.
-- [ ] **Ucraniano:** un solo término para conducción («Керування», no «Водіння») y para viaje («Поїздка», no «Рейс»); fechas sin el año cuando es el actual. Junto con la revisión del conductor (MT-34).
+- [x] **Con guantes:** todo lo que se toca, de 48 dp como mínimo (mejor 56): las opciones de «Despertar antes de salir», «Quitar», ↺, «Salida ✎» (que sea un botón), las flechas de semana en Exportar e Historial, los 0/1/2/3 del ajuste de semanas y la papelera de los gastos.
+- [x] **Teclado:** el campo que se escribe, siempre encima del teclado (en Salario, «Dieta, € por día» queda tapado), y «Siguiente» en el teclado para pasar de km a horas y minutos.
+- [x] **País:** botones grandes con sus países habituales (ES, FR, DE…) encima del campo, y que el buscador se vacíe al tocarlo.
+- [x] **Textos:** en el informe, «mínimo 9 h» en los descansos (no «límite») y la pausa «No verificado» explicada («Condujiste 7 h 26; a partir de 4 h 30 hace falta una pausa de 45 min…»); número y unidad sin partirse de línea («149 h 04 min», «9 год»).
+- [x] **Salario:** aviso arriba si no está configurado («Pon tu nómina y tu dieta ↓») y «Deshacer» al borrar un gasto.
+- [x] **Ucraniano:** un solo término para conducción («Керування», no «Водіння») y para viaje («Поїздка», no «Рейс»); fechas sin el año cuando es el actual. Junto con la revisión del conductor (MT-34).
+- Hecho así:
+  - Flechas ‹ › de Resumen, Exportar, Historial y Salario y la papelera de los gastos, de 56 dp; los chips (antelación del despertador, 0/1/2/3) de 48 dp; «Salida ✎», ↺ y «Quitar» son botones con borde de 48 dp.
+  - Teclado: `imePadding()` va ahora antes de `verticalScroll` (antes el hueco del teclado se sumaba dentro del scroll y el campo no subía) y el `NavHost` descuenta la barra de abajo (`consumeWindowInsets`). Los campos de una línea llevan «Siguiente»; las observaciones, salto de línea.
+  - País: hasta 6 botones grandes encima del campo (`PreferenciasPaises.rapidos`: recientes y luego habituales) en iniciar, finalizar y editar jornada y en el descanso. El buscador ya se vaciaba al tocarlo.
+  - Textos: «(mínimo 9 h 00 min)» en el descanso diario y «Condujiste 7 h 26 min (pausa a partir de 4 h 30 min)» con su explicación, también en el PDF. Número y unidad con espacio de no separación en todas las cadenas (ES y UK).
+  - Salario: aviso arriba con «Ponerlas en «Cómo cobras» ↓» (baja hasta allí) y «Gasto borrado · Deshacer» durante 8 s.
+  - Ucraniano: «керування» y «поїздка» (con sus declinaciones) en todas las cadenas. Fechas sin el año cuando es el actual (`FormatoFecha`), en los dos idiomas; el nombre propuesto de un viaje, que se guarda, lo sigue llevando.
+  - Sin probar en el emulador: los chips de «Cuándo salir» (con sus datos ya ha descansado más de 9 h y no salen).
 
 ---
 

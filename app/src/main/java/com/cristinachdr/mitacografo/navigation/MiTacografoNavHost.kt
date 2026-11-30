@@ -3,6 +3,7 @@ package com.cristinachdr.mitacografo.navigation
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -212,7 +213,8 @@ fun MiTacografoNavHost(modifier: Modifier = Modifier) {
         NavHost(
             navController = navController,
             startDestination = RutaInicio,
-            modifier = Modifier.padding(innerPadding),
+            // Lo que ya ocupa la barra de abajo no se vuelve a sumar al hueco del teclado (imePadding, MT-63).
+            modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding),
         ) {
             composable<RutaInicio> {
                 HomeScreen(

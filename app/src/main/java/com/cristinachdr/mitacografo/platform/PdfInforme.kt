@@ -24,6 +24,8 @@ import com.cristinachdr.mitacografo.ui.nombre
 import com.cristinachdr.mitacografo.ui.reglas.EstadoRegla
 import com.cristinachdr.mitacografo.ui.reglas.estado
 import com.cristinachdr.mitacografo.ui.reglas.texto
+import com.cristinachdr.mitacografo.ui.reglas.textoMotivo
+import com.cristinachdr.mitacografo.ui.reglas.textoValor
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -250,7 +252,7 @@ private class Maquetador(
             r.porSemana.forEach { semana ->
                 texto(
                     t.s(R.string.resumen_semana_de, semana.desde.format(t.fecha)) +
-                        ": " + t.km(semana.km) + " km · " + t.duracion(semana.conduccion),
+                        ": " + t.km(semana.km) + "\u00A0km · " + t.duracion(semana.conduccion),
                     normal,
                 )
             }
@@ -418,7 +420,7 @@ private class Maquetador(
         val texto =
             when {
                 valor != null && limite != null -> {
-                    t.s(R.string.informe_valor, t.intervalo(valor), t.duracion(limite))
+                    t.s(resultado.regla.textoValor, t.intervalo(valor), t.duracion(limite))
                 }
 
                 valor != null -> {
@@ -441,7 +443,7 @@ private class Maquetador(
                     null
                 }
             }
-        val motivo = (resultado as? Resultado.NoVerificado)?.motivo?.let { t.s(it.texto) }
+        val motivo = (resultado as? Resultado.NoVerificado)?.let { t.s(it.textoMotivo) }
         val enCasa = if (d.reducidosEnCasa) t.s(R.string.informe_reducidos_en_casa) else null
         return listOfNotNull(texto, enCasa, motivo).joinToString(" · ")
     }

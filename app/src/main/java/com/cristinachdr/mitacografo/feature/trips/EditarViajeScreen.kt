@@ -45,8 +45,10 @@ import com.cristinachdr.mitacografo.ui.components.BigButton
 import com.cristinachdr.mitacografo.ui.components.CampoFechaHora
 import com.cristinachdr.mitacografo.ui.components.CampoTexto
 import com.cristinachdr.mitacografo.ui.components.ListaErroresViaje
+import com.cristinachdr.mitacografo.ui.format
 import com.cristinachdr.mitacografo.ui.formatoDiaSemana
 import com.cristinachdr.mitacografo.ui.formatoFecha
+import com.cristinachdr.mitacografo.ui.formatoFechaConAno
 import com.cristinachdr.mitacografo.ui.textoDuracion
 import com.cristinachdr.mitacografo.ui.textoKm
 import java.time.LocalDateTime
@@ -61,7 +63,7 @@ fun EditarViajeScreen(
     val alCerrar by rememberUpdatedState(onCerrar)
     LaunchedEffect(estado.cerrar) { if (estado.cerrar) alCerrar() }
     // Un viaje pasado nuevo se llama, de entrada, como su fecha de inicio (MT-52).
-    val formato = formatoFecha()
+    val formato = formatoFechaConAno()
     val propuesto = stringResource(R.string.viaje_nombre_propuesto, "%s")
     LaunchedEffect(propuesto, formato) {
         viewModel.usarNombrePropuesto { dia ->
@@ -112,8 +114,8 @@ fun EditarViajeContent(
         modifier =
             modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
                 .imePadding()
+                .verticalScroll(rememberScrollState())
                 .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -243,7 +245,11 @@ private fun FilaJornadaViaje(
                 )
             }
             jornada.kmRecorridos?.let {
-                Text("${textoKm(it)} km", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(
+                    "${textoKm(it)}\u00A0km",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
             }
         }
     }

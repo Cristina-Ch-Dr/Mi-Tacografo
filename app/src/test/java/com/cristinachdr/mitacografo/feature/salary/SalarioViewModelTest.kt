@@ -150,4 +150,33 @@ class SalarioViewModelTest {
         assertEquals("0,045", textoImporte(BigDecimal("0.0450")))
         assertEquals("", textoImporte(BigDecimal.ZERO))
     }
+
+    @Test
+    fun `sin nomina ni tarifas avisa, y un gasto borrado se puede deshacer`() {
+        val vm = viewModel()
+        assertFalse(
+            vm.uiState.value.resultado!!
+                .config.configurado,
+        )
+        vm.onPorDia("60")
+        assertTrue(
+            vm.uiState.value.resultado!!
+                .config.configurado,
+        )
+
+        vm.onImporteGasto("12,50")
+        vm.onDescripcionGasto("Parking")
+        vm.onAnadirGasto()
+        vm.onBorrarGasto(gastos.guardados.single().id)
+        assertEquals(
+            "Parking",
+            vm.uiState.value.gastoBorrado
+                ?.descripcion,
+        )
+        assertTrue(gastos.guardados.isEmpty())
+
+        vm.onDeshacerBorrado()
+        assertNull(vm.uiState.value.gastoBorrado)
+        assertEquals(BigDecimal("12.50"), gastos.guardados.single().importe)
+    }
 }

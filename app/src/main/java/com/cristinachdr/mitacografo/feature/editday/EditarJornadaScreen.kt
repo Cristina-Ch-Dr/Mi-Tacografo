@@ -116,8 +116,8 @@ fun EditarJornadaContent(
         modifier =
             modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
                 .imePadding()
+                .verticalScroll(rememberScrollState())
                 .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -147,6 +147,7 @@ fun EditarJornadaContent(
             onCambio = acciones.onPaisInicio,
             etiqueta = stringResource(R.string.campo_pais),
             preferencias = estado.paises,
+            rapidos = true,
         )
         CampoRegion(pais = estado.paisInicio, valor = estado.regionInicio, onCambio = acciones.onRegionInicio)
         CampoTexto(estado.ciudadInicio, acciones.onCiudadInicio, stringResource(R.string.campo_ciudad))
@@ -167,6 +168,7 @@ fun EditarJornadaContent(
                 onCambio = acciones.onPaisFin,
                 etiqueta = stringResource(R.string.campo_pais),
                 preferencias = estado.paises,
+                rapidos = true,
             )
             CampoRegion(pais = estado.paisFin, valor = estado.regionFin, onCambio = acciones.onRegionFin)
             CampoTexto(estado.ciudadFin, acciones.onCiudadFin, stringResource(R.string.campo_ciudad))

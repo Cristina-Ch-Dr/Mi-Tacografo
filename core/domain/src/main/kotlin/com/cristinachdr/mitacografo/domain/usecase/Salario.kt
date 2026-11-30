@@ -73,5 +73,10 @@ class BorrarGasto
     constructor(
         private val gastos: GastoRepository,
     ) {
-        suspend operator fun invoke(id: Long) = gastos.borrar(id)
+        /** @return el gasto borrado, para poder deshacerlo (MT-63). */
+        suspend operator fun invoke(id: Long): Gasto? {
+            val gasto = gastos.obtenerTodos().find { it.id == id } ?: return null
+            gastos.borrar(id)
+            return gasto
+        }
     }
