@@ -38,6 +38,8 @@ data class Ajustes(
     val ajusteSemanas: AjusteSemanas? = null,
     /** La copia automática (MT-61). Es de este móvil: no va en la copia. */
     val copias: EstadoCopias = EstadoCopias(),
+    /** Ya ha pasado por la bienvenida del primer arranque (MT-36). Es de este móvil: no va en la copia. */
+    val bienvenidaVista: Boolean = false,
 )
 
 /**

@@ -127,6 +127,7 @@ class RestaurarCopia
                     tonoDespertador = actuales.tonoDespertador,
                     despertador = actuales.despertador,
                     salidasManuales = actuales.salidasManuales,
+                    bienvenidaVista = actuales.bienvenidaVista,
                     // El freno se mide desde lo restaurado: si se restaura a propósito una copia con menos
                     // jornadas, la próxima copia automática no se debe frenar (MT-61).
                     copias = actuales.copias.copy(jornadasUltima = copia.jornadas.size, frenada = false),

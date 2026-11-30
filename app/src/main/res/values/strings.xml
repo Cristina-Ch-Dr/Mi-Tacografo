@@ -582,4 +582,21 @@
     <string name="salario_ir_como_cobras">Ponerlas en «Cómo cobras» ↓</string>
     <string name="salario_gasto_borrado">Gasto borrado: %1$s</string>
     <string name="accion_deshacer">Deshacer</string>
+    <string name="bienvenida_paso">Paso %1$d de %2$d</string>
+    <string name="bienvenida_titulo">Bienvenido a Mi Tacógrafo</string>
+    <string name="bienvenida_que_es">Tu libreta de jornadas en el móvil: apunta cuándo empiezas y terminas, los km y la conducción del tacógrafo, y la app te avisa antes de pasarte y te dice cuándo puedes salir.</string>
+    <string name="aviso_legal_titulo">Aviso legal</string>
+    <string name="aviso_privacidad">Tus datos se quedan en este móvil: la app no tiene acceso a Internet, ni cuentas, ni publicidad. Solo salen en las copias y los informes que tú decidas hacer.</string>
+    <string name="bienvenida_entendido">Entendido</string>
+    <string name="bienvenida_siguiente">Siguiente</string>
+    <string name="bienvenida_atras">Atrás</string>
+    <string name="bienvenida_luego">Ahora no</string>
+    <string name="bienvenida_empezar">Empezar</string>
+    <string name="bienvenida_permisos_titulo">Para que los avisos lleguen</string>
+    <string name="bienvenida_permisos_texto">La app te avisa antes de llegar al límite de la jornada y hace de despertador. Para eso Android tiene que dejarle enviar notificaciones y usar alarmas a la hora exacta. Toca «Activar» en lo que falte.</string>
+    <string name="bienvenida_paises_titulo">Tus países</string>
+    <string name="bienvenida_despues">Todo esto se puede cambiar después en Ajustes.</string>
+    <string name="ajustes_version">Versión %1$s</string>
+    <string name="cuando_salir_cambiar_salida">cambiar la hora de salida</string>
+    <string name="cuando_salir_volver_calculada">Volver a la hora calculada</string>
 </resources>

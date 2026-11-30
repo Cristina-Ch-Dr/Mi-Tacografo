@@ -14,7 +14,9 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -166,6 +168,29 @@ fun SettingsContent(
         HorizontalDivider()
         Seccion(stringResource(R.string.ajustes_seccion_copia))
         copia()
+
+        HorizontalDivider()
+        Seccion(stringResource(R.string.aviso_legal_titulo))
+        Text(stringResource(R.string.pdf_aviso_legal), style = MaterialTheme.typography.bodyLarge)
+        Text(
+            stringResource(R.string.aviso_privacidad),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            stringResource(R.string.ajustes_version, versionApp()),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/** La versión instalada («0.5.0»), para decirla si hay un problema (MT-36). */
+@Composable
+private fun versionApp(): String {
+    val context = LocalContext.current
+    return remember(context) {
+        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
     }
 }
 
