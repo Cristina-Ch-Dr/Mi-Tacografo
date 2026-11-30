@@ -68,8 +68,8 @@ fun IniciarJornadaContent(
             if (enPantallaPropia) {
                 modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
                     .imePadding()
+                    .verticalScroll(rememberScrollState())
                     .padding(16.dp)
             } else {
                 modifier.fillMaxWidth()
@@ -98,6 +98,7 @@ fun IniciarJornadaContent(
             onCambio = onPais,
             etiqueta = stringResource(R.string.campo_pais),
             preferencias = estado.paises,
+            rapidos = true,
         )
         // Lo de cada día arriba; lo demás, plegado (MT-62).
         MasDatos(

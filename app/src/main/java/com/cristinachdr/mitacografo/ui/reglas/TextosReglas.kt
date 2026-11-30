@@ -97,6 +97,29 @@ val ReglaId.explicacion: Int
             ReglaId.COMPENSACION_ANTES_DEL_SEMANAL -> R.string.regla_compensacion_antes_exp
         }
 
+/**
+ * Cómo se lee «valor (… límite)» en cada regla (MT-63): en los descansos el número es un mínimo, no un límite, y en la
+ * pausa es la conducción a partir de la cual hace falta.
+ */
+@get:StringRes
+val ReglaId.textoValor: Int
+    get() =
+        when (this) {
+            ReglaId.DESCANSO_DIARIO -> R.string.informe_valor_minimo
+            ReglaId.PAUSA -> R.string.informe_valor_pausa
+            else -> R.string.informe_valor
+        }
+
+/** El motivo de un «No verificado»; el de la pausa, explicado con lo que pide la norma (MT-63). */
+@get:StringRes
+val Resultado.NoVerificado.textoMotivo: Int
+    get() =
+        if (regla == ReglaId.PAUSA && motivo == MotivoNoVerificado.SIN_TRAMOS_CONDUCCION) {
+            R.string.motivo_pausa_sin_tramos
+        } else {
+            motivo.texto
+        }
+
 /** Por qué no se puede comprobar, en palabras del conductor. */
 @get:StringRes
 val MotivoNoVerificado.texto: Int

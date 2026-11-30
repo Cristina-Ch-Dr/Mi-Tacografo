@@ -57,6 +57,7 @@ import com.cristinachdr.mitacografo.feature.startday.IniciarJornadaContent
 import com.cristinachdr.mitacografo.feature.startday.IniciarJornadaViewModel
 import com.cristinachdr.mitacografo.ui.FormatoHora
 import com.cristinachdr.mitacografo.ui.components.EstadoPermisosAvisos
+import com.cristinachdr.mitacografo.ui.format
 import com.cristinachdr.mitacografo.ui.formatoDiaSemana
 import com.cristinachdr.mitacografo.ui.formatoFecha
 import com.cristinachdr.mitacografo.ui.idiomaApp
@@ -208,8 +209,8 @@ fun HomeContent(
         modifier =
             modifier
                 .fillMaxSize()
-                .verticalScroll(scroll)
                 .imePadding()
+                .verticalScroll(scroll)
                 .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {

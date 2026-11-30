@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -19,6 +20,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DatePicker
@@ -30,33 +32,44 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cristinachdr.mitacografo.R
+import com.cristinachdr.mitacografo.domain.model.Gasto
 import com.cristinachdr.mitacografo.domain.model.ModoCobro
 import com.cristinachdr.mitacografo.domain.model.ResultadoSalario
 import com.cristinachdr.mitacografo.domain.model.ViajeSalario
+import com.cristinachdr.mitacografo.ui.components.ALTURA_TACTIL
 import com.cristinachdr.mitacografo.ui.components.BigButton
 import com.cristinachdr.mitacografo.ui.components.CampoNumero
 import com.cristinachdr.mitacografo.ui.components.CampoTexto
+import com.cristinachdr.mitacografo.ui.components.ICONO_FLECHA
+import com.cristinachdr.mitacografo.ui.components.TAMANO_FLECHA
+import com.cristinachdr.mitacografo.ui.format
 import com.cristinachdr.mitacografo.ui.formatoFecha
 import com.cristinachdr.mitacografo.ui.idiomaApp
 import com.cristinachdr.mitacografo.ui.textoKm
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import java.text.NumberFormat
 import java.time.Instant
@@ -82,6 +95,8 @@ fun SalarioScreen(viewModel: SalarioViewModel = hiltViewModel()) {
                 onImporteGasto = viewModel::onImporteGasto,
                 onAnadirGasto = viewModel::onAnadirGasto,
                 onBorrarGasto = viewModel::onBorrarGasto,
+                onDeshacerBorrado = viewModel::onDeshacerBorrado,
+                onOlvidarBorrado = viewModel::onOlvidarBorrado,
             ),
     )
 }
@@ -99,6 +114,8 @@ data class AccionesSalario(
     val onImporteGasto: (String) -> Unit = {},
     val onAnadirGasto: () -> Unit = {},
     val onBorrarGasto: (Long) -> Unit = {},
+    val onDeshacerBorrado: () -> Unit = {},
+    val onOlvidarBorrado: () -> Unit = {},
 )
 
 /** Lo que gana en el periodo y por qué: el total, el desglose, los viajes que cuentan y los gastos; abajo, cómo cobra. */
@@ -109,15 +126,20 @@ fun SalarioContent(
     modifier: Modifier = Modifier,
 ) {
     val resultado = estado.resultado ?: return
+    val scroll = rememberScrollState()
+    val scope = rememberCoroutineScope()
     Column(
         modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
             .imePadding()
+            .verticalScroll(scroll)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         SelectorPeriodo(estado, resultado, acciones)
+        if (!resultado.config.configurado) {
+            AvisoSinConfigurar { scope.launch { scroll.animateScrollTo(scroll.maxValue) } }
+        }
         Total(resultado)
         Titulo(stringResource(R.string.salario_viajes))
         if (resultado.viajes.isEmpty()) {
@@ -144,16 +166,79 @@ fun SalarioContent(
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Bold,
                 )
-                IconButton(onClick = { acciones.onBorrarGasto(gasto.id) }) {
+                IconButton(onClick = { acciones.onBorrarGasto(gasto.id) }, modifier = Modifier.size(TAMANO_FLECHA)) {
                     Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.accion_borrar))
                 }
             }
         }
+        estado.gastoBorrado?.let { GastoBorrado(it, acciones) }
         NuevoGasto(estado.gasto, acciones)
         HorizontalDivider()
         ComoCobras(estado, resultado, acciones)
     }
 }
+
+/** Arriba, si aún no ha puesto cómo cobra (MT-63): si no, todo sale a 0 € y no se sabe por qué. */
+@Composable
+private fun AvisoSinConfigurar(onIr: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            ),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                stringResource(R.string.salario_sin_configurar),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
+            Button(onClick = onIr, modifier = Modifier.fillMaxWidth().heightIn(min = ALTURA_TACTIL)) {
+                Text(stringResource(R.string.salario_ir_como_cobras))
+            }
+        }
+    }
+}
+
+/** «Gasto borrado: Parking · 12,50 €» con «Deshacer», unos segundos (MT-63). */
+@Composable
+private fun GastoBorrado(
+    gasto: Gasto,
+    acciones: AccionesSalario,
+) {
+    LaunchedEffect(gasto) {
+        delay(SEGUNDOS_DESHACER * 1_000L)
+        acciones.onOlvidarBorrado()
+    }
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.inverseSurface,
+        contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+    ) {
+        Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(
+                    R.string.salario_gasto_borrado,
+                    listOfNotNull(gasto.descripcion?.ifBlank { null }, textoEuros(gasto.importe)).joinToString(" · "),
+                ),
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = acciones.onDeshacerBorrado, modifier = Modifier.heightIn(min = ALTURA_TACTIL)) {
+                Text(
+                    stringResource(R.string.accion_deshacer),
+                    color = MaterialTheme.colorScheme.inversePrimary,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+        }
+    }
+}
+
+private const val SEGUNDOS_DESHACER = 8
 
 @Composable
 private fun Titulo(texto: String) {
@@ -168,10 +253,11 @@ private fun SelectorPeriodo(
     acciones: AccionesSalario,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = acciones.onAnterior) {
+        IconButton(onClick = acciones.onAnterior, modifier = Modifier.size(TAMANO_FLECHA)) {
             Icon(
                 Icons.AutoMirrored.Filled.KeyboardArrowLeft,
                 contentDescription = stringResource(R.string.resumen_anterior),
+                modifier = Modifier.size(ICONO_FLECHA),
             )
         }
         Text(
@@ -185,10 +271,15 @@ private fun SelectorPeriodo(
             textAlign = TextAlign.Center,
             modifier = Modifier.weight(1f),
         )
-        IconButton(onClick = acciones.onSiguiente, enabled = estado.puedeAvanzar) {
+        IconButton(
+            onClick = acciones.onSiguiente,
+            enabled = estado.puedeAvanzar,
+            modifier = Modifier.size(TAMANO_FLECHA),
+        ) {
             Icon(
                 Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = stringResource(R.string.resumen_siguiente),
+                modifier = Modifier.size(ICONO_FLECHA),
             )
         }
     }
@@ -278,7 +369,7 @@ private fun NuevoGasto(
             valor = gasto.importe,
             onCambio = acciones.onImporteGasto,
             etiqueta = stringResource(R.string.salario_importe),
-            teclado = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            teclado = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
         )
         BigButton(
             text = stringResource(R.string.salario_anadir_gasto),
@@ -364,7 +455,7 @@ private fun CampoImporte(
         valor = valor,
         onCambio = onCambio,
         etiqueta = etiqueta,
-        teclado = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        teclado = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
     )
 }
 

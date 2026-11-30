@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -40,6 +41,7 @@ import com.cristinachdr.mitacografo.R
 import com.cristinachdr.mitacografo.domain.model.ANTELACIONES_DESPERTADOR
 import com.cristinachdr.mitacografo.platform.PermisosAvisos
 import com.cristinachdr.mitacografo.ui.FormatoHora
+import com.cristinachdr.mitacografo.ui.components.ALTURA_TACTIL
 import com.cristinachdr.mitacografo.ui.components.CampoNumero
 import com.cristinachdr.mitacografo.ui.components.DialogoHora
 import com.cristinachdr.mitacografo.ui.formatoDiaSemana
@@ -100,6 +102,7 @@ fun TarjetaCuandoSalir(
                         selected = state.antelacion == opcion,
                         onClick = { acciones.onAntelacion(opcion) },
                         label = { Text(stringResource(R.string.formato_minutos, opcion.toMinutes())) },
+                        modifier = Modifier.heightIn(min = ALTURA_TACTIL),
                     )
                 }
                 FilterChip(
@@ -114,6 +117,7 @@ fun TarjetaCuandoSalir(
                             },
                         )
                     },
+                    modifier = Modifier.heightIn(min = ALTURA_TACTIL),
                 )
             }
         }
@@ -153,15 +157,27 @@ private fun FilaSalida(
                 fontWeight = FontWeight.Bold,
                 color = if (salida.corto) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
             )
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = { eligiendo = true }, contentPadding = PaddingValues(0.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(vertical = 4.dp),
+            ) {
+                OutlinedButton(
+                    onClick = { eligiendo = true },
+                    contentPadding = PaddingValues(horizontal = 12.dp),
+                    modifier = Modifier.heightIn(min = ALTURA_TACTIL),
+                ) {
                     Text(
                         stringResource(R.string.cuando_salir_salida, textoDiaYHora(salida.salida)) + " ✎",
                         style = MaterialTheme.typography.bodyLarge,
                     )
                 }
                 if (salida.manual) {
-                    TextButton(onClick = { acciones.onRestaurarSalida(salida.descanso) }) {
+                    OutlinedButton(
+                        onClick = { acciones.onRestaurarSalida(salida.descanso) },
+                        contentPadding = PaddingValues(0.dp),
+                        modifier = Modifier.size(ALTURA_TACTIL),
+                    ) {
                         Text("↺", style = MaterialTheme.typography.titleLarge)
                     }
                 }
@@ -255,7 +271,9 @@ private fun DespertadorPuesto(
                 color = MaterialTheme.colorScheme.secondary,
                 modifier = Modifier.weight(1f),
             )
-            TextButton(onClick = onQuitar) { Text(stringResource(R.string.accion_quitar)) }
+            OutlinedButton(onClick = onQuitar, modifier = Modifier.heightIn(min = ALTURA_TACTIL)) {
+                Text(stringResource(R.string.accion_quitar))
+            }
         }
         if (!PermisosAvisos.alarmasExactasPermitidas(context)) {
             Aviso(stringResource(R.string.despertador_sin_exactas)) {

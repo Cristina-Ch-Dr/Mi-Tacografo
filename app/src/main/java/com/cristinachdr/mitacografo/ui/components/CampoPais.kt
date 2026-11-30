@@ -1,7 +1,13 @@
 package com.cristinachdr.mitacografo.ui.components
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.DropdownMenuItem
@@ -9,6 +15,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -22,6 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -29,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import com.cristinachdr.mitacografo.R
 import com.cristinachdr.mitacografo.domain.model.PreferenciasPaises
 import com.cristinachdr.mitacografo.ui.idiomaApp
+import com.cristinachdr.mitacografo.ui.pais.BusquedaPaises
 import com.cristinachdr.mitacografo.ui.pais.Pais
 import com.cristinachdr.mitacografo.ui.pais.Paises
 
@@ -49,6 +59,7 @@ fun CampoPais(
     etiqueta: String,
     modifier: Modifier = Modifier,
     preferencias: PreferenciasPaises = PreferenciasPaises(),
+    rapidos: Boolean = false,
 ) {
     val paises = rememberPaises()
     val focusManager = LocalFocusManager.current
@@ -65,18 +76,93 @@ fun CampoPais(
         focusManager.clearFocus()
     }
 
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (rapidos) BotonesRapidos(preferencias.rapidos, valor, paises, ::elegir)
+        Buscador(
+            BuscadorPais(valor, consulta, conFoco, expandido, resultados, paises),
+            etiqueta = etiqueta,
+            onConsulta = {
+                consulta = it
+                expandido = true
+            },
+            onExpandido = { expandido = it },
+            onFoco = { foco ->
+                if (conFoco && !foco) {
+                    // Se sale sin elegir: solo cambia si lo escrito es un código exacto ("DE").
+                    paises.buscarCodigo(consulta)?.let { onCambio(it.codigo) }
+                    consulta = ""
+                    expandido = false
+                }
+                if (!conFoco && foco) expandido = true
+                conFoco = foco
+            },
+            onElegir = ::elegir,
+            onHecho = { focusManager.clearFocus() },
+        )
+    }
+}
+
+/** Los países habituales como botones grandes (MT-63): «ES», «FR», «DE»… de un toque, sin teclado. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun BotonesRapidos(
+    codigos: List<String>,
+    valor: String,
+    paises: Paises,
+    onElegir: (String) -> Unit,
+) {
+    if (codigos.isEmpty()) return
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        codigos.forEach { codigo ->
+            FilterChip(
+                selected = codigo == valor,
+                onClick = { onElegir(codigo) },
+                label = { Text(codigo, style = MaterialTheme.typography.titleMedium) },
+                modifier =
+                    Modifier
+                        .heightIn(min = ALTURA_TACTIL)
+                        .widthIn(min = 64.dp)
+                        .semantics { contentDescription = paises.textoDe(codigo) },
+            )
+        }
+    }
+}
+
+/** Lo que necesita el buscador para pintarse. */
+private class BuscadorPais(
+    val valor: String,
+    val consulta: String,
+    val conFoco: Boolean,
+    val expandido: Boolean,
+    val resultados: BusquedaPaises,
+    val paises: Paises,
+)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun Buscador(
+    b: BuscadorPais,
+    etiqueta: String,
+    onConsulta: (String) -> Unit,
+    onExpandido: (Boolean) -> Unit,
+    onFoco: (Boolean) -> Unit,
+    onElegir: (String) -> Unit,
+    onHecho: () -> Unit,
+) {
+    val valor = b.valor
+    val consulta = b.consulta
+    val conFoco = b.conFoco
+    val expandido = b.expandido
+    val resultados = b.resultados
+    val paises = b.paises
     ExposedDropdownMenuBox(
         expanded = expandido && conFoco,
-        onExpandedChange = { expandido = it },
-        modifier = modifier,
+        onExpandedChange = onExpandido,
     ) {
         OutlinedTextField(
             // Mientras se busca se ve lo escrito; si no, el país elegido.
             value = if (conFoco) consulta else paises.textoDe(valor),
-            onValueChange = {
-                consulta = it
-                expandido = true
-            },
+            onValueChange = onConsulta,
             label = { Text(etiqueta) },
             placeholder = {
                 Text(if (valor.isBlank()) stringResource(R.string.pais_buscar) else paises.textoDe(valor))
@@ -93,29 +179,20 @@ fun CampoPais(
             keyboardActions =
                 KeyboardActions(onDone = {
                     val primero = resultados.todos.firstOrNull()
-                    if (consulta.isNotBlank() && primero != null) elegir(primero.codigo) else focusManager.clearFocus()
+                    if (consulta.isNotBlank() && primero != null) onElegir(primero.codigo) else onHecho()
                 }),
             modifier =
                 Modifier
                     .fillMaxWidth()
                     .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable)
-                    .onFocusChanged { foco ->
-                        if (conFoco && !foco.isFocused) {
-                            // Se sale sin elegir: solo cambia si lo escrito es un código exacto ("DE").
-                            paises.buscarCodigo(consulta)?.let { onCambio(it.codigo) }
-                            consulta = ""
-                            expandido = false
-                        }
-                        if (!conFoco && foco.isFocused) expandido = true
-                        conFoco = foco.isFocused
-                    },
+                    .onFocusChanged { onFoco(it.isFocused) },
         )
 
-        ExposedDropdownMenu(expanded = expandido && conFoco, onDismissRequest = { expandido = false }) {
+        ExposedDropdownMenu(expanded = expandido && conFoco, onDismissRequest = { onExpandido(false) }) {
             if (consulta.isBlank() && valor.isNotBlank()) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.pais_ninguno), fontStyle = FontStyle.Italic) },
-                    onClick = { elegir("") },
+                    onClick = { onElegir("") },
                     contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
                 )
             }
@@ -127,7 +204,7 @@ fun CampoPais(
                     contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
                 )
             }
-            resultados.principales.forEach { OpcionPais(it, ::elegir) }
+            resultados.principales.forEach { OpcionPais(it, onElegir) }
             if (resultados.otros.isNotEmpty()) {
                 // Los que no son de los continentes ni países elegidos en Ajustes: no se esconden.
                 HorizontalDivider()
@@ -141,7 +218,7 @@ fun CampoPais(
                                 ExposedDropdownMenuDefaults.ItemContentPadding,
                             ).padding(vertical = 8.dp),
                 )
-                resultados.otros.forEach { OpcionPais(it, ::elegir) }
+                resultados.otros.forEach { OpcionPais(it, onElegir) }
             }
         }
     }

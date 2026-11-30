@@ -39,6 +39,7 @@ import com.cristinachdr.mitacografo.ui.components.CampoRegion
 import com.cristinachdr.mitacografo.ui.components.CampoTexto
 import com.cristinachdr.mitacografo.ui.components.ListaErrores
 import com.cristinachdr.mitacografo.ui.components.MasDatos
+import com.cristinachdr.mitacografo.ui.format
 import com.cristinachdr.mitacografo.ui.formatoFecha
 import com.cristinachdr.mitacografo.ui.textoDuracion
 import com.cristinachdr.mitacografo.ui.textoKm
@@ -76,8 +77,8 @@ fun FinalizarJornadaContent(
             if (enPantallaPropia) {
                 modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
                     .imePadding()
+                    .verticalScroll(rememberScrollState())
                     .padding(16.dp)
             } else {
                 modifier.fillMaxWidth()
@@ -158,6 +159,7 @@ fun FinalizarJornadaContent(
             onCambio = acciones.onPais,
             etiqueta = stringResource(R.string.campo_pais),
             preferencias = estado.paises,
+            rapidos = true,
         )
         // Lo de cada día arriba; lo demás, plegado (MT-62).
         MasDatos(

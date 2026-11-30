@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -51,6 +52,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cristinachdr.mitacografo.R
 import com.cristinachdr.mitacografo.domain.model.PeriodoExport
 import com.cristinachdr.mitacografo.ui.components.BigButton
+import com.cristinachdr.mitacografo.ui.components.ICONO_FLECHA
+import com.cristinachdr.mitacografo.ui.components.TAMANO_FLECHA
+import com.cristinachdr.mitacografo.ui.format
 import com.cristinachdr.mitacografo.ui.formatoFecha
 import java.time.Instant
 import java.time.LocalDate
@@ -208,10 +212,11 @@ private fun PeriodoConFlechas(
 ) {
     val (desde, hasta) = estado.dias ?: return
     Row(verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = acciones.onAnterior) {
+        IconButton(onClick = acciones.onAnterior, modifier = Modifier.size(TAMANO_FLECHA)) {
             Icon(
                 Icons.AutoMirrored.Filled.KeyboardArrowLeft,
                 contentDescription = stringResource(R.string.resumen_anterior),
+                modifier = Modifier.size(ICONO_FLECHA),
             )
         }
         Text(
@@ -221,10 +226,15 @@ private fun PeriodoConFlechas(
             textAlign = TextAlign.Center,
             modifier = Modifier.weight(1f),
         )
-        IconButton(onClick = acciones.onSiguiente, enabled = estado.puedeAvanzar) {
+        IconButton(
+            onClick = acciones.onSiguiente,
+            enabled = estado.puedeAvanzar,
+            modifier = Modifier.size(TAMANO_FLECHA),
+        ) {
             Icon(
                 Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = stringResource(R.string.resumen_siguiente),
+                modifier = Modifier.size(ICONO_FLECHA),
             )
         }
     }

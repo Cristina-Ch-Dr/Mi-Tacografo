@@ -19,6 +19,10 @@ data class ConfigSalario(
     val porKm: BigDecimal = BigDecimal.ZERO,
     val porDia: BigDecimal = BigDecimal.ZERO,
 ) {
+    /** Sin nómina ni tarifas todo sale a 0 €: en Salario se avisa arriba de que falta ponerlas (MT-63). */
+    val configurado: Boolean
+        get() = listOf(nomina, porKm, porDia).any { it > BigDecimal.ZERO }
+
     companion object {
         /** Como en su app: del 20 al 19. */
         const val DIA_INICIO_POR_DEFECTO = 20

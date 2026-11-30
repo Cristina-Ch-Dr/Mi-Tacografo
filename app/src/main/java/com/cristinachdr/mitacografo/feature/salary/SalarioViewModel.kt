@@ -46,6 +46,8 @@ data class SalarioUiState(
     val desplazamiento: Int = 0,
     val campos: CamposSalario = CamposSalario(),
     val gasto: GastoNuevo,
+    /** El último gasto borrado, mientras se puede deshacer (MT-63). */
+    val gastoBorrado: Gasto? = null,
 ) {
     val puedeAvanzar: Boolean get() = desplazamiento < 0
 }
@@ -119,8 +121,21 @@ class SalarioViewModel
         }
 
         fun onBorrarGasto(id: Long) {
-            viewModelScope.launch { borrarGasto(id) }
+            viewModelScope.launch {
+                val borrado = borrarGasto(id)
+                _uiState.update { it.copy(gastoBorrado = borrado) }
+            }
         }
+
+        /** «Deshacer»: vuelve a apuntar el gasto que se acaba de borrar (MT-63). */
+        fun onDeshacerBorrado() {
+            val gasto = _uiState.value.gastoBorrado ?: return
+            _uiState.update { it.copy(gastoBorrado = null) }
+            viewModelScope.launch { anadirGasto(gasto) }
+        }
+
+        /** Pasado un rato, el «Deshacer» se quita. */
+        fun onOlvidarBorrado() = _uiState.update { it.copy(gastoBorrado = null) }
 
         /** Un importe de «Cómo cobras»: se ve lo escrito y, si es un número, se guarda. Vacío = 0. */
         private fun importe(

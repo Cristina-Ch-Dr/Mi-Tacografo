@@ -32,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.cristinachdr.mitacografo.R
 import com.cristinachdr.mitacografo.ui.FormatoHora
+import com.cristinachdr.mitacografo.ui.format
 import com.cristinachdr.mitacografo.ui.formatoFecha
 import java.time.Instant
 import java.time.LocalDate

@@ -17,6 +17,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -35,7 +36,8 @@ fun CampoTexto(
     etiqueta: String,
     modifier: Modifier = Modifier,
     error: ErrorCampo? = null,
-    teclado: KeyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+    teclado: KeyboardOptions =
+        KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
     unaLinea: Boolean = true,
 ) {
     OutlinedTextField(
@@ -44,7 +46,8 @@ fun CampoTexto(
         label = { Text(etiqueta) },
         isError = error != null,
         supportingText = error?.let { { Text(stringResource(it.mensaje)) } },
-        keyboardOptions = teclado,
+        // En las observaciones (varias líneas) la tecla sigue siendo «salto de línea».
+        keyboardOptions = if (unaLinea) teclado else teclado.copy(imeAction = ImeAction.Default),
         singleLine = unaLinea,
         minLines = if (unaLinea) 1 else 2,
         textStyle = MaterialTheme.typography.bodyLarge,
@@ -66,7 +69,8 @@ fun CampoNumero(
         onCambio = { nuevo -> onCambio(nuevo.filter(Char::isDigit)) },
         etiqueta = etiqueta,
         error = error,
-        teclado = KeyboardOptions(keyboardType = KeyboardType.Number),
+        // «Siguiente» en el teclado: de los km pasa a las horas y a los minutos sin tocar la pantalla (MT-63).
+        teclado = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
         modifier = modifier,
     )
 }

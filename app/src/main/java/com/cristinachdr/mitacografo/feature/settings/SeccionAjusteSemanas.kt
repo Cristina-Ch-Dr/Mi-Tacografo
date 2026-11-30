@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.AlertDialog
@@ -37,9 +38,11 @@ import com.cristinachdr.mitacografo.domain.port.JornadaRepository
 import com.cristinachdr.mitacografo.domain.port.SettingsRepository
 import com.cristinachdr.mitacografo.ui.ErrorCampo
 import com.cristinachdr.mitacografo.ui.casillasConduccion
+import com.cristinachdr.mitacografo.ui.components.ALTURA_TACTIL
 import com.cristinachdr.mitacografo.ui.components.BigButton
 import com.cristinachdr.mitacografo.ui.components.CampoNumero
 import com.cristinachdr.mitacografo.ui.errorMinutos
+import com.cristinachdr.mitacografo.ui.format
 import com.cristinachdr.mitacografo.ui.formatoFecha
 import com.cristinachdr.mitacografo.ui.leerConduccion
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -222,7 +225,8 @@ fun SeccionAjusteSemanas(
                 FilterChip(
                     selected = estado.ampliaciones == n,
                     onClick = { viewModel.onAmpliaciones(n) },
-                    label = { Text("$n") },
+                    label = { Text("$n", style = MaterialTheme.typography.titleMedium) },
+                    modifier = Modifier.heightIn(min = ALTURA_TACTIL).widthIn(min = 56.dp),
                 )
             }
         }
@@ -232,7 +236,8 @@ fun SeccionAjusteSemanas(
                 FilterChip(
                     selected = estado.reducidos == n,
                     onClick = { viewModel.onReducidos(n) },
-                    label = { Text("$n") },
+                    label = { Text("$n", style = MaterialTheme.typography.titleMedium) },
+                    modifier = Modifier.heightIn(min = ALTURA_TACTIL).widthIn(min = 56.dp),
                 )
             }
         }

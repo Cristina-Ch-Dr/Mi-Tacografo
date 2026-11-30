@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -54,6 +55,9 @@ import com.cristinachdr.mitacografo.domain.model.PeriodoExport
 import com.cristinachdr.mitacografo.domain.model.ResumenPeriodo
 import com.cristinachdr.mitacografo.feature.export.BotonExportar
 import com.cristinachdr.mitacografo.ui.components.BigButton
+import com.cristinachdr.mitacografo.ui.components.ICONO_FLECHA
+import com.cristinachdr.mitacografo.ui.components.TAMANO_FLECHA
+import com.cristinachdr.mitacografo.ui.format
 import com.cristinachdr.mitacografo.ui.formatoDiaSemana
 import com.cristinachdr.mitacografo.ui.formatoFecha
 import com.cristinachdr.mitacografo.ui.nombre
@@ -117,10 +121,11 @@ fun ResumenContent(
         if (resumen == null) return@Column
 
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = acciones.onAnterior) {
+            IconButton(onClick = acciones.onAnterior, modifier = Modifier.size(TAMANO_FLECHA)) {
                 Icon(
                     Icons.AutoMirrored.Filled.KeyboardArrowLeft,
                     contentDescription = stringResource(R.string.resumen_anterior),
+                    modifier = Modifier.size(ICONO_FLECHA),
                 )
             }
             Text(
@@ -135,10 +140,15 @@ fun ResumenContent(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.weight(1f),
             )
-            IconButton(onClick = acciones.onSiguiente, enabled = estado.puedeAvanzar) {
+            IconButton(
+                onClick = acciones.onSiguiente,
+                enabled = estado.puedeAvanzar,
+                modifier = Modifier.size(TAMANO_FLECHA),
+            ) {
                 Icon(
                     Icons.AutoMirrored.Filled.KeyboardArrowRight,
                     contentDescription = stringResource(R.string.resumen_siguiente),
+                    modifier = Modifier.size(ICONO_FLECHA),
                 )
             }
         }

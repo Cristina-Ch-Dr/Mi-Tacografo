@@ -41,7 +41,9 @@ import com.cristinachdr.mitacografo.domain.model.Viaje
 import com.cristinachdr.mitacografo.ui.components.BigButton
 import com.cristinachdr.mitacografo.ui.components.CampoTexto
 import com.cristinachdr.mitacografo.ui.components.ListaErroresViaje
+import com.cristinachdr.mitacografo.ui.format
 import com.cristinachdr.mitacografo.ui.formatoFecha
+import com.cristinachdr.mitacografo.ui.formatoFechaConAno
 import com.cristinachdr.mitacografo.ui.textoKm
 import com.cristinachdr.mitacografo.ui.theme.MiTacografoTheme
 import java.time.LocalDateTime
@@ -54,7 +56,7 @@ fun TripsScreen(
     viewModel: ViajesViewModel = hiltViewModel(),
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
-    val formato = formatoFecha()
+    val formato = formatoFechaConAno()
     val propuesto = stringResource(R.string.viaje_nombre_propuesto, "%s")
     ViajesContent(
         estado = estado,

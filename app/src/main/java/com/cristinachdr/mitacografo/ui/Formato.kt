@@ -6,8 +6,13 @@ import androidx.compose.ui.res.stringResource
 import com.cristinachdr.mitacografo.R
 import java.text.NumberFormat
 import java.time.Duration
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.time.temporal.ChronoField
+import java.time.temporal.TemporalAccessor
 import java.util.Locale
 
 // Formatos de fechas, horas, duraciones y km que se repiten en varias pantallas.
@@ -31,12 +36,42 @@ fun formatoDiaSemana(): DateTimeFormatter {
     return remember(idioma) { DateTimeFormatter.ofPattern("EEE", idioma) }
 }
 
-/** Fecha corta, p. ej. "2 nov 2026". */
+/**
+ * Fecha corta: "2 nov" si es de este año y "2 nov 2025" si no (MT-63). Antes salía siempre el año, y en ucraniano
+ * ("2 лист. 2026 р.") alargaba mucho las líneas. Se usa igual que un `DateTimeFormatter`: `fecha.format(formatoFecha())`.
+ */
 @Composable
-fun formatoFecha(): DateTimeFormatter {
+fun formatoFecha(): FormatoFecha {
+    val idioma = idiomaApp()
+    return remember(idioma) { FormatoFecha(idioma, LocalDate.now().year) }
+}
+
+/** Fecha corta con el año siempre, para lo que se guarda (el nombre propuesto de un viaje). */
+@Composable
+fun formatoFechaConAno(): DateTimeFormatter {
     val idioma = idiomaApp()
     return remember(idioma) { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(idioma) }
 }
+
+/** Ver [formatoFecha]. */
+class FormatoFecha(
+    idioma: Locale,
+    private val anoActual: Int,
+) {
+    private val conAno = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(idioma)
+    private val sinAno = DateTimeFormatter.ofPattern("d MMM", idioma)
+
+    fun format(fecha: TemporalAccessor): String {
+        val deEsteAno = fecha.isSupported(ChronoField.YEAR) && fecha.get(ChronoField.YEAR) == anoActual
+        return (if (deEsteAno) sinAno else conAno).format(fecha)
+    }
+}
+
+fun LocalDate.format(formato: FormatoFecha): String = formato.format(this)
+
+fun LocalDateTime.format(formato: FormatoFecha): String = formato.format(this)
+
+fun ZonedDateTime.format(formato: FormatoFecha): String = formato.format(this)
 
 /** "8 h 05 min". No usa `toMinutesPart()` porque no existe en Android 8 (API 26). */
 @Composable
