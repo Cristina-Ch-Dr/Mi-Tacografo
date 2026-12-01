@@ -9,7 +9,7 @@
 
 | 📥 Backlog | 📋 Por hacer | 🔨 En curso | 👀 Revisión | ✅ Hecho |
 |---|---|---|---|---|
-| E5 – E9 | MT-39 | MT-40, hecha en `feature/MT-40-readme` (falta el CV y LinkedIn) | — | MT-01 … MT-18, MT-20, MT-22, MT-24, MT-27 … MT-30, MT-32, MT-33, MT-33B, MT-34 (falta la revisión del ucraniano por el conductor), MT-36, MT-38 (falta el APK en un móvil limpio), MT-41 … MT-63 (MT-50 dentro de MT-53) · **v0.4.0 publicada** |
+| E5 – E9 | MT-39 | — | — | MT-01 … MT-18, MT-20, MT-22, MT-24, MT-27 … MT-30, MT-32, MT-33, MT-33B, MT-34 (falta la revisión del ucraniano por el conductor), MT-36, MT-38 (falta el APK en un móvil limpio), MT-40 (falta el CV y LinkedIn), MT-41 … MT-63 (MT-50 dentro de MT-53) · **v0.5.0 publicada** |
 
 **Límite WIP:** 1 tarjeta en curso y 1 en revisión.
 **Definición de Hecho (DoD):** compila · tests en verde · ktlint y Android Lint sin errores · textos en `strings.xml` (ES y UK) · probado en el móvil o el emulador · PR fusionado en `develop`.
@@ -323,6 +323,8 @@ Leyenda de tamaño: **S** ≤ 1 h · **M** 1–3 h · **L** 3–5 h · **XL** > 
 - [x] Probado en el emulador API 33 con la copia anonimizada.
 
 > 🏁 **Release v0.3.0** ✅ (13 nov 2026): motor del Reglamento 561/2006 con «No verificado», chips en Historial e Inicio, informe de la semana, descanso entre jornadas calculado solo, Historial por semanas y añadir jornadas pasadas. Probada actualizando en un emulador API 33 desde la v0.2.0 de la Release (las dos firmadas con la misma clave): sin cambios de base de datos, siguen las 10 jornadas y la jornada en curso.
+
+> 🏁 **Release v0.5.0** ✅ (1 dic 2026): todo lo de E8 (MT-52 … MT-63), informes en PDF y CSV (MT-33, MT-33B), idioma en Ajustes (MT-34), bienvenida (MT-36), tests de interfaz y horizontal/tablet (MT-38) y el README (MT-40).
 
 > 🏁 **Release v0.4.0** ✅ (22 nov 2026): pestañas como la app del conductor (Inicio · Viajes · Descanso · Historial), Inicio con avisos, iniciar y finalizar en la misma pantalla y «Lo que te queda»; descansos entre jornadas en la pestaña Descanso; totales en Historial; texto claro en «Descanso semanal» del informe (MT-49). Probada actualizando en un emulador API 33 desde la v0.3.0 de la Release (las dos firmadas con la misma clave): sin cambios de base de datos, siguen las 15 jornadas y la jornada en curso.
 
