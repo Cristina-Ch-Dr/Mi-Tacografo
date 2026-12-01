@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -181,11 +182,14 @@ private fun Totales(
     onResumen: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
+    // Si el botón no cabe al lado (pantalla estrecha o letra grande), baja a otra línea en vez de aplastar los totales.
+    FlowRow(
         modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.padding(end = 8.dp)) {
             Text(
                 stringResource(R.string.historial_total_titulo),
                 style = MaterialTheme.typography.bodyMedium,

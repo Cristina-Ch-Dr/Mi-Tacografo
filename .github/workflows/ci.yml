@@ -116,12 +116,15 @@ jobs:
           arch: x86_64
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: ./gradlew :app:connectedDebugAndroidTest
+          # Si falla, el error y los cierres de la app salen en el propio registro (sin bajar el informe).
+          script: ./gradlew :app:connectedDebugAndroidTest || (cat app/build/outputs/androidTest-results/connected/debug/*.xml; adb logcat -d -b crash; exit 1)
 
       - name: Guardar informes
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: informes-emulador-api-${{ matrix.api }}
-          path: app/build/reports/androidTests/
+          path: |
+            app/build/reports/androidTests/
+            app/build/outputs/androidTest-results/
           retention-days: 7

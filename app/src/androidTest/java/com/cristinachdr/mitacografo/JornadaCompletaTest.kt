@@ -1,14 +1,15 @@
 package com.cristinachdr.mitacografo
 
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import com.cristinachdr.mitacografo.di.RelojDePrueba
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -87,13 +88,18 @@ class JornadaCompletaTest {
         tocar("Finalizar jornada")
         esperarTexto("Sin jornada en curso")
 
-        // En el Historial, con sus km y su conducción.
+        // En el Historial, con sus km y su conducción. Arriba ya sale «500 km» en el total de la semana: se busca
+        // la línea de la jornada. El Historial es una lista perezosa y en una pantalla pequeña (la del emulador de
+        // la CI) la jornada queda debajo, sin dibujar: hay que bajar hasta ella.
         tocar("Historial")
-        esperarTexto("500", parcial = true)
-        app.onNodeWithText("Conducción 7", substring = true).assertExists()
+        val jornada = hasText("500\u00A0km · Conducción 7", substring = true)
+        app.waitUntil(ESPERA_MS) { app.onAllNodes(hasScrollToNodeAction()).fetchSemanticsNodes().isNotEmpty() }
+        app.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(jornada)
+        app.onNode(jornada).assertExists()
     }
 
     private companion object {
-        const val ESPERA_MS = 10_000L
+        // Holgado: el emulador de la CI va mucho más lento que un móvil.
+        const val ESPERA_MS = 20_000L
     }
 }
