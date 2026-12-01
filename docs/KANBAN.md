@@ -9,7 +9,7 @@
 
 | 📥 Backlog | 📋 Por hacer | 🔨 En curso | 👀 Revisión | ✅ Hecho |
 |---|---|---|---|---|
-| E5 – E9 | MT-39, MT-40 | MT-38, hecha en `feature/MT-38-tests-ui` (falta el APK en un móvil limpio) | — | MT-01 … MT-18, MT-20, MT-22, MT-24, MT-27 … MT-30, MT-32, MT-33, MT-33B, MT-34 (falta la revisión del ucraniano por el conductor), MT-36, MT-41 … MT-63 (MT-50 dentro de MT-53) · **v0.4.0 publicada** |
+| E5 – E9 | MT-39 | MT-40, hecha en `feature/MT-40-readme` (falta el CV y LinkedIn) | — | MT-01 … MT-18, MT-20, MT-22, MT-24, MT-27 … MT-30, MT-32, MT-33, MT-33B, MT-34 (falta la revisión del ucraniano por el conductor), MT-36, MT-38 (falta el APK en un móvil limpio), MT-41 … MT-63 (MT-50 dentro de MT-53) · **v0.4.0 publicada** |
 
 **Límite WIP:** 1 tarjeta en curso y 1 en revisión.
 **Definición de Hecho (DoD):** compila · tests en verde · ktlint y Android Lint sin errores · textos en `strings.xml` (ES y UK) · probado en el móvil o el emulador · PR fusionado en `develop`.
@@ -404,8 +404,11 @@ Leyenda de tamaño: **S** ≤ 1 h · **M** 1–3 h · **L** 3–5 h · **XL** > 
 - [ ] Tras 1–2 semanas de uso, recoger las quejas y mejoras como issues nuevas y priorizarlas.
 
 ### MT-40 · README y portfolio · M
-- [ ] README en inglés con capturas, diagrama hexagonal, decisiones (intervalos y «No verificado», sin INTERNET, Instant + ZoneId) y cómo compilar.
+- [x] README ~~en inglés~~ **en español** (decidido el 1 dic 2026: las ofertas de trabajo que mira Cristina están en español), con un resumen corto en inglés al final. Capturas, diagrama hexagonal, decisiones (intervalos y «No verificado», sin INTERNET, Instant + ZoneId) y cómo compilar.
 - [ ] Añadir el proyecto al CV y a LinkedIn.
+- Hecho así:
+  - Capturas en `docs/capturas/` con **datos inventados** (nunca los del conductor): un emulador aparte (`Capturas_MiTacografo`, API 36) con una copia de seguridad inventada de tres viajes por ES, FR, DE y BE, y la barra de estado en modo demo. Nueve capturas: Inicio, «Lo que te queda», el informe con «Cumple», «No verificado» e intervalos, Historial, Viajes, Descanso, Salario, tema oscuro y ucraniano.
+  - Diagrama de la arquitectura en Mermaid (GitHub lo dibuja solo), insignias de la CI y de la última release, y aviso de que `connectedDebugAndroidTest` borra los datos.
 
 > 🏁 **Release v1.0.0** — la libreta se jubila.
 
