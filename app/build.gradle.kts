@@ -38,7 +38,8 @@ android {
         versionCode = versionCodeApp
         versionName = versionNameApp
 
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Con Hilt de pruebas: los tests de la interfaz usan una base de datos en memoria (MT-38).
+        testInstrumentationRunner = "com.cristinachdr.mitacografo.HiltTestRunner"
     }
 
     signingConfigs {
@@ -103,6 +104,10 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.hilt.android.testing)
+    kspAndroidTest(libs.hilt.compiler)
+    androidTestImplementation(libs.androidx.room.runtime)
+    androidTestImplementation(libs.androidx.datastore.preferences)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
 }

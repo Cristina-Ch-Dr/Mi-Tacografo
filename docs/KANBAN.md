@@ -9,7 +9,7 @@
 
 | 📥 Backlog | 📋 Por hacer | 🔨 En curso | 👀 Revisión | ✅ Hecho |
 |---|---|---|---|---|
-| E5 – E9 | MT-38, MT-39, MT-40 | MT-36, hecha en `feature/MT-36-primer-arranque` | — | MT-01 … MT-18, MT-20, MT-22, MT-24, MT-27 … MT-30, MT-32, MT-33, MT-33B, MT-34 (falta la revisión del ucraniano por el conductor), MT-41 … MT-63 (MT-50 dentro de MT-53) · **v0.4.0 publicada** |
+| E5 – E9 | MT-39, MT-40 | MT-38, hecha en `feature/MT-38-tests-ui` (falta el APK en un móvil limpio) | — | MT-01 … MT-18, MT-20, MT-22, MT-24, MT-27 … MT-30, MT-32, MT-33, MT-33B, MT-34 (falta la revisión del ucraniano por el conductor), MT-36, MT-41 … MT-63 (MT-50 dentro de MT-53) · **v0.4.0 publicada** |
 
 **Límite WIP:** 1 tarjeta en curso y 1 en revisión.
 **Definición de Hecho (DoD):** compila · tests en verde · ktlint y Android Lint sin errores · textos en `strings.xml` (ES y UK) · probado en el móvil o el emulador · PR fusionado en `develop`.
@@ -390,10 +390,15 @@ Leyenda de tamaño: **S** ≤ 1 h · **M** 1–3 h · **L** 3–5 h · **XL** > 
   - Visto al probar: borrar los datos de la app (o desinstalarla) en Android 13 borra también las copias automáticas que la app guardó en Documentos. Las copias de «Guardar copia» que se comparten o se guardan en Descargas no se ven afectadas.
 
 ### MT-38 · Tests de UI y compatibilidad · L · (antes MT-38 y MT-38B)
-- [ ] Compose UI test: iniciar → finalizar jornada → aparece en el historial.
-- [ ] GitHub Actions con `android-emulator-runner`: tests instrumentados en la **API mínima** y en la **última**.
-- [ ] Prueba manual en horizontal y en tablet o plegable (emulador).
+- [x] Compose UI test: iniciar → finalizar jornada → aparece en el historial.
+- [x] GitHub Actions con `android-emulator-runner`: tests instrumentados en la **API mínima** y en la **última**.
+- [x] Prueba manual en horizontal y en tablet o plegable (emulador).
 - [ ] Instalar el APK de la Release en un móvil «limpio» (como el de un amigo) y revisar el primer arranque y los permisos.
+- Hecho así:
+  - T27 `JornadaCompletaTest`: pasa la bienvenida, inicia con 1.000 km, termina 9 h después con 1.500 km y 7 h 30 de conducción y la busca en el Historial. Con Hilt de pruebas (`HiltTestRunner`): la base de datos va en memoria y los ajustes a un archivo aparte (`AlmacenamientoModule`, que ahora es público en `core:data`, se cambia en los tests), y el reloj lo adelanta el test. En un emulador con datos de verdad no se toca nada: se instalan los dos APK y se lanza `adb shell am instrument -w com.cristinachdr.mitacografo.test/com.cristinachdr.mitacografo.HiltTestRunner` (no `connectedDebugAndroidTest`, que desinstala la app).
+  - CI: job «Tests en emulador» en API 26 y 36 (la última con imagen de emulador estable; el SDK de compilación es el 37), en paralelo con el de siempre.
+  - Horizontal: las pestañas pasan a una barra lateral cuando la pantalla mide menos de 480 dp de alto (abajo se comían casi media pantalla). Tablet: el contenido, como mucho de 720 dp de ancho y centrado. Probado en el emulador girándolo y con `wm size 2560x1600`.
+  - Falta: el APK de la Release en un móvil limpio (lo más parecido, la bienvenida desde cero en el emulador, se probó en MT-36).
 
 ### MT-39 · Feedback del conductor · M (continuo)
 - [ ] Tras 1–2 semanas de uso, recoger las quejas y mejoras como issues nuevas y priorizarlas.
