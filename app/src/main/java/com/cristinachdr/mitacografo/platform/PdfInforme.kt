@@ -9,11 +9,23 @@ import android.graphics.pdf.PdfDocument
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.graphics.withTranslation
 import com.cristinachdr.mitacografo.R
 import com.cristinachdr.mitacografo.domain.model.ClaseDescanso
+import com.cristinachdr.mitacografo.domain.model.lugar
+import com.cristinachdr.mitacografo.domain.rules.Deuda
+import com.cristinachdr.mitacografo.domain.rules.EstadoDeuda
+import com.cristinachdr.mitacografo.domain.rules.Intervalo
+import com.cristinachdr.mitacografo.domain.rules.ReglaEnJornadas
+import com.cristinachdr.mitacografo.domain.rules.Resultado
 import com.cristinachdr.mitacografo.domain.usecase.Informe
 import com.cristinachdr.mitacografo.ui.nombre
+import com.cristinachdr.mitacografo.ui.reglas.EstadoRegla
+import com.cristinachdr.mitacografo.ui.reglas.estado
+import com.cristinachdr.mitacografo.ui.reglas.texto
+import com.cristinachdr.mitacografo.ui.reglas.textoMotivo
+import com.cristinachdr.mitacografo.ui.reglas.textoValor
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -24,6 +36,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
 import javax.inject.Inject
+import com.cristinachdr.mitacografo.ui.reglas.nombre as nombreRegla
 
 /** Convierte un [Informe] en un PDF. Es un adaptador: el dominio no sabe nada de PDF. */
 interface GeneradorPdf {
@@ -82,6 +95,16 @@ private class Textos(
         return s(R.string.formato_duracion, minutos / 60, minutos % 60)
     }
 
+    /** «9 h 12 min» si se sabe exacto; «entre 43 h 00 min y 45 h 18 min» si no. */
+    fun intervalo(i: Intervalo): String =
+        if (i.min.toMinutes() ==
+            i.max.toMinutes()
+        ) {
+            duracion(i.min)
+        } else {
+            s(R.string.intervalo, duracion(i.min), duracion(i.max))
+        }
+
     fun clase(
         clase: ClaseDescanso,
         deuda: Duration,
@@ -129,6 +152,7 @@ private class Maquetador(
         resumen()
         tablaJornadas()
         tablaDescansos()
+        reglas()
         cerrarPagina()
         return numero
     }
@@ -191,6 +215,7 @@ private class Maquetador(
         val r = informe.resumen
         texto(t.s(R.string.app_name) + " · " + t.s(R.string.pdf_titulo), titulo, alto = 28f)
         informe.conductor?.takeIf { it.isNotBlank() }?.let { texto(t.s(R.string.pdf_conductor, it), negrita) }
+        informe.viaje?.let { texto(t.s(R.string.pdf_viaje, it), negrita) }
         texto(t.s(R.string.pdf_periodo, r.desde.format(t.fecha), r.hasta.format(t.fecha)), normal)
         val generado = informe.generado.atZone(informe.zona)
         texto(t.s(R.string.pdf_generado, generado.format(t.fecha), generado.format(t.hora)), pequeno)
@@ -227,7 +252,7 @@ private class Maquetador(
             r.porSemana.forEach { semana ->
                 texto(
                     t.s(R.string.resumen_semana_de, semana.desde.format(t.fecha)) +
-                        ": " + t.km(semana.km) + " km · " + t.duracion(semana.conduccion),
+                        ": " + t.km(semana.km) + "\u00A0km · " + t.duracion(semana.conduccion),
                     normal,
                 )
             }
@@ -270,7 +295,10 @@ private class Maquetador(
                     j.kmFin?.let(t::km) ?: "—",
                     j.kmRecorridos?.let(t::km) ?: "—",
                     j.conduccionTacografo?.let(t::duracion) ?: "—",
-                    listOfNotNull(j.paisInicio, j.paisFin).distinct().joinToString(" → ").ifEmpty { "—" },
+                    listOfNotNull(lugar(j.paisInicio, j.regionInicio), lugar(j.paisFin, j.regionFin))
+                        .distinct()
+                        .joinToString(" → ")
+                        .ifEmpty { "—" },
                 )
             }
         tabla(columnas, filas)
@@ -308,6 +336,152 @@ private class Maquetador(
                 )
             }
         tabla(columnas, filas)
+    }
+
+    /**
+     * Las reglas del reglamento por semana (MT-33B): una tabla por semana con cada regla y su estado, y debajo de
+     * cada una el valor y, si no se puede comprobar, por qué. Las de cada jornada van sumadas. Al final, las deudas.
+     */
+    private fun reglas() {
+        val reglas = informe.reglas ?: return
+        if (reglas.semanas.isEmpty()) return
+        asegurar(FILA * 4)
+        texto(t.s(R.string.pdf_reglas), subtitulo, alto = 22f)
+        texto(t.s(R.string.informe_aviso), pequeno)
+        y += 4f
+        reglas.semanas.forEach { semana ->
+            asegurar(FILA * 4)
+            texto(
+                t.s(
+                    R.string.pdf_reglas_semana,
+                    semana.lunes.format(t.fecha),
+                    semana.lunes.plusDays(6).format(t.fecha),
+                    t.intervalo(semana.conduccion),
+                ),
+                negrita,
+                alto = FILA,
+            )
+            semana.resultados.forEach { r ->
+                filaRegla(t.s(r.regla.nombreRegla), r.estado, detalleSemana(r))
+            }
+            semana.porJornada.forEach { r ->
+                val estado =
+                    when {
+                        r.excedidas.isNotEmpty() -> EstadoRegla.EXCEDIDO
+                        r.noVerificadas > 0 -> EstadoRegla.NO_VERIFICADO
+                        else -> EstadoRegla.CUMPLE
+                    }
+                filaRegla(t.s(r.regla.nombreRegla), estado, detalleJornadas(r))
+            }
+            y += 10f
+        }
+        if (reglas.deudas.isNotEmpty()) {
+            asegurar(FILA * 3)
+            texto(t.s(R.string.informe_deudas), subtitulo, alto = 22f)
+            reglas.deudas.forEach { deuda -> texto(textoDeuda(deuda), normal) }
+        }
+    }
+
+    /** Nombre de la regla y estado (en su color), y debajo, en pequeño, el valor y el motivo. */
+    private fun filaRegla(
+        nombre: String,
+        estado: EstadoRegla,
+        detalle: String,
+    ) {
+        val alto = if (detalle.isEmpty()) FILA else FILA + 12f
+        asegurar(alto)
+        val textoEstado = t.s(estado.texto)
+        val ancho = ANCHO - 2 * MARGEN
+        val pincelEstado = TextPaint(negrita).apply { color = estado.color.toArgb() }
+        canvas?.drawText(recortar(nombre, normal, ancho - 120f), MARGEN + 3f, y + 12.5f, normal)
+        canvas?.drawText(
+            textoEstado,
+            ANCHO - MARGEN - 3f - pincelEstado.measureText(textoEstado),
+            y + 12.5f,
+            pincelEstado,
+        )
+        if (detalle.isNotEmpty()) {
+            canvas?.drawText(recortar(detalle, pequeno, ancho - 6f), MARGEN + 3f, y + FILA + 7f, pequeno)
+        }
+        y += alto
+        canvas?.drawLine(MARGEN, y, ANCHO - MARGEN, y, linea)
+    }
+
+    /** «43 h 08 min (límite 56 h 00 min)», «1 (como mucho 2)»…, y si no se sabe, el motivo. */
+    private fun detalleSemana(resultado: Resultado): String {
+        val d = resultado.detalle
+        val valor = d.valor
+        val limite = d.limite
+        val cuenta = d.cuenta
+        val maximo = d.maximo
+        val minimo = d.minimo
+        val normales = d.normales
+        val minimoNormales = d.minimoNormales
+        val texto =
+            when {
+                valor != null && limite != null -> {
+                    t.s(resultado.regla.textoValor, t.intervalo(valor), t.duracion(limite))
+                }
+
+                valor != null -> {
+                    t.intervalo(valor)
+                }
+
+                cuenta != null && maximo != null -> {
+                    t.s(R.string.informe_cuenta, cuenta, maximo)
+                }
+
+                cuenta != null && minimo != null && normales != null && minimoNormales != null -> {
+                    t.s(R.string.informe_semanales, cuenta, minimo, normales, minimoNormales)
+                }
+
+                cuenta != null && minimo != null -> {
+                    t.s(R.string.informe_cuenta_minimo, cuenta, minimo)
+                }
+
+                else -> {
+                    null
+                }
+            }
+        val motivo = (resultado as? Resultado.NoVerificado)?.let { t.s(it.textoMotivo) }
+        val enCasa = if (d.reducidosEnCasa) t.s(R.string.informe_reducidos_en_casa) else null
+        return listOfNotNull(texto, enCasa, motivo).joinToString(" · ")
+    }
+
+    /** «Cumplen: 4 · Se pasan: mar 10 nov 2026 · Sin comprobar: 1 (motivo)». */
+    private fun detalleJornadas(r: ReglaEnJornadas): String =
+        listOfNotNull(
+            t.s(R.string.pdf_jornadas_cumplen, r.cumplen),
+            r.excedidas.takeIf { it.isNotEmpty() }?.let { dias ->
+                t.s(
+                    R.string.pdf_jornadas_se_pasan,
+                    dias.joinToString(", ") {
+                        it.format(t.diaSemana) + " " +
+                            it.format(t.fecha)
+                    },
+                )
+            },
+            r.noVerificadas.takeIf { it > 0 }?.let { n ->
+                t.s(R.string.pdf_jornadas_sin_comprobar, n) + (r.motivo?.let { " (" + t.s(it.texto) + ")" } ?: "")
+            },
+        ).joinToString(" · ")
+
+    private fun textoDeuda(deuda: Deuda): String {
+        val horas = t.duracion(deuda.horas)
+        val limite =
+            deuda.fechaLimite
+                .atZone(informe.zona)
+                .toLocalDate()
+                .minusDays(1)
+                .format(t.fecha)
+        val semana = t.s(R.string.resumen_semana_de, deuda.semana.format(t.fecha)) + ": "
+        return semana +
+            when (deuda.estado) {
+                EstadoDeuda.PENDIENTE -> t.s(R.string.deuda_pendiente, horas, limite)
+                EstadoDeuda.COMPENSADA -> t.s(R.string.deuda_compensada, horas)
+                EstadoDeuda.VENCIDA -> t.s(R.string.deuda_vencida, horas, limite)
+                EstadoDeuda.NO_VERIFICADO -> t.s(R.string.deuda_no_verificada, horas)
+            }
     }
 
     private data class Columna(

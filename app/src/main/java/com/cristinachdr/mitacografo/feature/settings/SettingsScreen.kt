@@ -14,7 +14,9 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -28,7 +30,10 @@ import com.cristinachdr.mitacografo.ui.components.EstadoPermisosAvisos
 import com.cristinachdr.mitacografo.ui.theme.MiTacografoTheme
 
 @Composable
-fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
+fun SettingsScreen(
+    onAnadirDescanso: () -> Unit = {},
+    viewModel: SettingsViewModel = hiltViewModel(),
+) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
     SettingsContent(
         estado = estado,
@@ -53,7 +58,10 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
             ),
         permisos = { EstadoPermisosAvisos(soloSiFalta = false) },
         sonido = { SeccionSonido() },
+        despertador = { SeccionDespertador() },
+        ajusteSemanas = { SeccionAjusteSemanas(onAnadirDescanso = onAnadirDescanso) },
         copia = { SeccionCopia() },
+        idioma = { SeccionIdioma() },
     )
 }
 
@@ -87,17 +95,25 @@ fun SettingsContent(
     modifier: Modifier = Modifier,
     permisos: @Composable () -> Unit = {},
     sonido: @Composable () -> Unit = {},
+    despertador: @Composable () -> Unit = {},
+    ajusteSemanas: @Composable () -> Unit = {},
     copia: @Composable () -> Unit = {},
+    idioma: @Composable () -> Unit = {},
 ) {
     Column(
         modifier =
             modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
                 .imePadding()
+                .verticalScroll(rememberScrollState())
                 .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        // Lo primero, para encontrarlo aunque no se entienda el idioma que está puesto (MT-34).
+        Seccion(stringResource(R.string.ajustes_seccion_idioma))
+        idioma()
+
+        HorizontalDivider()
         Seccion(stringResource(R.string.ajustes_seccion_avisos))
         SeccionAvisos(estado = estado, acciones = acciones)
         permisos()
@@ -108,6 +124,10 @@ fun SettingsContent(
             Text(stringResource(R.string.ajustes_prueba_programada), style = MaterialTheme.typography.bodyMedium)
         }
         sonido()
+
+        HorizontalDivider()
+        Seccion(stringResource(R.string.ajustes_seccion_despertador))
+        despertador()
 
         HorizontalDivider()
         Seccion(stringResource(R.string.ajustes_seccion_reglas))
@@ -130,6 +150,10 @@ fun SettingsContent(
         )
 
         HorizontalDivider()
+        Seccion(stringResource(R.string.ajustes_seccion_ajuste_semanas))
+        ajusteSemanas()
+
+        HorizontalDivider()
         Seccion(stringResource(R.string.ajustes_seccion_paises))
         PaisesBuscador(estado = estado, acciones = acciones)
 
@@ -144,6 +168,29 @@ fun SettingsContent(
         HorizontalDivider()
         Seccion(stringResource(R.string.ajustes_seccion_copia))
         copia()
+
+        HorizontalDivider()
+        Seccion(stringResource(R.string.aviso_legal_titulo))
+        Text(stringResource(R.string.pdf_aviso_legal), style = MaterialTheme.typography.bodyLarge)
+        Text(
+            stringResource(R.string.aviso_privacidad),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            stringResource(R.string.ajustes_version, versionApp()),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/** La versión instalada («0.5.0»), para decirla si hay un problema (MT-36). */
+@Composable
+private fun versionApp(): String {
+    val context = LocalContext.current
+    return remember(context) {
+        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
     }
 }
 

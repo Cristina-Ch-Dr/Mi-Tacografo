@@ -2,7 +2,9 @@ package com.cristinachdr.mitacografo.feature.settings
 
 import com.cristinachdr.mitacografo.MainDispatcherRule
 import com.cristinachdr.mitacografo.domain.fake.FakeAlarmScheduler
+import com.cristinachdr.mitacografo.domain.fake.FakeCarpetaCopias
 import com.cristinachdr.mitacografo.domain.fake.FakeDescansoRepository
+import com.cristinachdr.mitacografo.domain.fake.FakeGastoRepository
 import com.cristinachdr.mitacografo.domain.fake.FakeJornadaRepository
 import com.cristinachdr.mitacografo.domain.fake.FakeSettingsRepository
 import com.cristinachdr.mitacografo.domain.fake.FakeViajeRepository
@@ -10,16 +12,20 @@ import com.cristinachdr.mitacografo.domain.model.Ajustes
 import com.cristinachdr.mitacografo.domain.model.CopiaInvalidaException
 import com.cristinachdr.mitacografo.domain.model.CopiaSeguridad
 import com.cristinachdr.mitacografo.domain.model.ErrorCopia
+import com.cristinachdr.mitacografo.domain.model.EstadoCopias
 import com.cristinachdr.mitacografo.domain.model.Jornada
 import com.cristinachdr.mitacografo.domain.port.BackupPort
 import com.cristinachdr.mitacografo.domain.usecase.ExportarCopia
 import com.cristinachdr.mitacografo.domain.usecase.GestorAvisos
+import com.cristinachdr.mitacografo.domain.usecase.HacerCopiaAutomatica
 import com.cristinachdr.mitacografo.domain.usecase.LeerCopia
+import com.cristinachdr.mitacografo.domain.usecase.ListarCopiasAutomaticas
 import com.cristinachdr.mitacografo.domain.usecase.RestaurarCopia
 import com.cristinachdr.mitacografo.platform.ArchivosCopia
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.io.IOException
@@ -76,6 +82,7 @@ class CopiaViewModelTest {
 
     private val backup = FakeBackup()
     private val archivos = FakeArchivos()
+    private val carpetas = FakeCarpetaCopias()
 
     private fun viewModel(
         repo: FakeJornadaRepository,
@@ -83,12 +90,18 @@ class CopiaViewModelTest {
     ): CopiaViewModel {
         val gestor = GestorAvisos(repo, settings, FakeAlarmScheduler(), reloj)
         val descansos = FakeDescansoRepository()
+        val exportar =
+            ExportarCopia(repo, descansos, FakeViajeRepository(), FakeGastoRepository(), settings, backup, reloj)
         return CopiaViewModel(
-            ExportarCopia(repo, descansos, FakeViajeRepository(), settings, backup, reloj),
+            exportar,
             LeerCopia(backup),
-            RestaurarCopia(repo, descansos, FakeViajeRepository(), settings, gestor),
+            RestaurarCopia(repo, descansos, FakeViajeRepository(), FakeGastoRepository(), settings, gestor),
+            HacerCopiaAutomatica(exportar, backup, carpetas, settings, reloj),
+            ListarCopiasAutomaticas(backup, carpetas, settings),
             repo,
+            settings,
             archivos,
+            carpetas,
             reloj,
         )
     }
@@ -105,6 +118,8 @@ class CopiaViewModelTest {
         vm.onGuardarEn("content://descargas/copia.json")
 
         assertEquals(MensajeCopia.Guardada, vm.uiState.value.mensaje)
+        // Cuenta para el recordatorio de 30 días (MT-61).
+        assertEquals(reloj.instant(), vm.uiState.value.automatica.ultimaCopia)
         val guardada = backup.decodificar(archivos.archivos.getValue("content://descargas/copia.json"))
         assertEquals(2, guardada.jornadas.size)
         assertFalse(vm.uiState.value.trabajando)
@@ -176,5 +191,71 @@ class CopiaViewModelTest {
         assertEquals(MensajeCopia.NoValida(ErrorCopia.NO_ES_UNA_COPIA), vm.uiState.value.mensaje)
         assertNull(vm.uiState.value.porRestaurar)
         assertEquals(listOf(jornada(4)), repo.guardadas)
+    }
+
+    @Test
+    fun `elegir carpeta guarda el permiso y hace la primera copia, y apagar lo suelta`() {
+        val settings = FakeSettingsRepository()
+        val vm = viewModel(FakeJornadaRepository(listOf(jornada(2), jornada(3))), settings)
+
+        vm.onCarpetaElegida("content://arbol/Copias")
+
+        assertEquals(MensajeCopia.AutomaticaHecha, vm.uiState.value.mensaje)
+        assertEquals("Copias", vm.uiState.value.nombreCarpeta)
+        assertTrue("content://arbol/Copias" in carpetas.conAcceso)
+        assertEquals(setOf("mi-tacografo-auto-2026-11-05.json"), carpetas.archivos("content://arbol/Copias").keys)
+        assertEquals(2, settings.actuales.copias.jornadasUltima)
+
+        vm.onApagarAutomatica()
+
+        assertNull(settings.actuales.copias.carpeta)
+        assertTrue(carpetas.conAcceso.isEmpty())
+    }
+
+    @Test
+    fun `restaurar una copia automatica de la lista`() {
+        val carpeta = "content://arbol/Copias"
+        carpetas.archivos(carpeta)["mi-tacografo-auto-2026-11-04.json"] =
+            backup.codificar(CopiaSeguridad(reloj.instant(), listOf(jornada(1), jornada(2), jornada(3)), Ajustes()))
+        val repo = FakeJornadaRepository(listOf(jornada(4)))
+        val vm = viewModel(repo, FakeSettingsRepository(Ajustes(copias = EstadoCopias(carpeta = carpeta))))
+
+        vm.onVerCopiasAutomaticas()
+        val lista =
+            vm.uiState.value.copiasGuardadas
+                .orEmpty()
+        assertEquals(listOf(3), lista.map { it.jornadas })
+
+        vm.onElegirCopiaAutomatica(lista.single())
+        assertNull(vm.uiState.value.copiasGuardadas)
+        vm.onConfirmarRestaurar()
+
+        assertEquals(listOf(jornada(1), jornada(2), jornada(3)), repo.guardadas)
+    }
+
+    @Test
+    fun `copiar como texto y restaurar desde el texto pegado`() {
+        val settings = FakeSettingsRepository()
+        val vm = viewModel(FakeJornadaRepository(listOf(jornada(2))), settings)
+
+        vm.onCopiarTexto()
+        val texto = vm.uiState.value.textoParaCopiar
+        vm.onTextoCopiado()
+
+        assertEquals(MensajeCopia.TextoCopiado, vm.uiState.value.mensaje)
+        assertNull(vm.uiState.value.textoParaCopiar)
+        assertEquals(reloj.instant(), settings.actuales.copias.ultimaCopia)
+
+        vm.onRestaurarTexto("  $texto\n")
+        assertEquals(
+            1,
+            vm.uiState.value.porRestaurar
+                ?.jornadas
+                ?.size,
+        )
+        vm.onCancelarRestaurar()
+
+        vm.onRestaurarTexto(null)
+        assertEquals(MensajeCopia.NoValida(ErrorCopia.NO_ES_UNA_COPIA), vm.uiState.value.mensaje)
     }
 }

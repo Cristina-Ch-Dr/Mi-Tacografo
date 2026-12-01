@@ -62,6 +62,38 @@ class DataStoreSettingsRepositoryTest {
                     zonaReferencia = ZoneId.of("Europe/Madrid"),
                     paisesHabituales = setOf("DE", "FR"),
                     continentes = setOf(Continente.EUROPA, Continente.ASIA),
+                    antelacionDespertador = Duration.ofMinutes(45),
+                    tonoDespertador = "content://media/internal/audio/media/12",
+                    despertador = java.time.Instant.ofEpochMilli(1_800_000_000_000),
+                    salario =
+                        com.cristinachdr.mitacografo.domain.model.ConfigSalario(
+                            diaInicio = 1,
+                            modo = com.cristinachdr.mitacografo.domain.model.ModoCobro.KM,
+                            nomina = java.math.BigDecimal("1500"),
+                            porKm = java.math.BigDecimal("0.045"),
+                            porDia = java.math.BigDecimal("55.5"),
+                        ),
+                    salidasManuales =
+                        com.cristinachdr.mitacografo.domain.model.SalidasManuales(
+                            fin = java.time.Instant.ofEpochMilli(1_800_000_000_000),
+                            salidas = mapOf(Duration.ofHours(9) to java.time.Instant.ofEpochMilli(1_800_030_000_000)),
+                        ),
+                    ajusteSemanas =
+                        com.cristinachdr.mitacografo.domain.model.AjusteSemanas(
+                            semana = java.time.LocalDate.of(2026, 11, 2),
+                            conduccionSemana = Duration.ofMinutes(1620),
+                            conduccionSemanaAnterior = Duration.ofHours(50),
+                            ampliaciones = 2,
+                            reducidos = 1,
+                        ),
+                    copias =
+                        com.cristinachdr.mitacografo.domain.model.EstadoCopias(
+                            carpeta = "content://com.android.externalstorage.documents/tree/primary%3ACopias",
+                            ultimaAutomatica = java.time.Instant.ofEpochMilli(1_800_000_000_000),
+                            jornadasUltima = 120,
+                            ultimaCopia = java.time.Instant.ofEpochMilli(1_800_000_100_000),
+                            frenada = true,
+                        ),
                 )
 
             repo.actualizar { nuevos }

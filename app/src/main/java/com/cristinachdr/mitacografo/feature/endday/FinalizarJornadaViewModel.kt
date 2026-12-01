@@ -6,13 +6,18 @@ import com.cristinachdr.mitacografo.domain.model.ErrorJornada
 import com.cristinachdr.mitacografo.domain.model.Jornada
 import com.cristinachdr.mitacografo.domain.model.PreferenciasPaises
 import com.cristinachdr.mitacografo.domain.model.ResultadoJornada
+import com.cristinachdr.mitacografo.domain.model.cruceDeSemana
 import com.cristinachdr.mitacografo.domain.model.validarJornada
+import com.cristinachdr.mitacografo.domain.port.SettingsRepository
+import com.cristinachdr.mitacografo.domain.usecase.ApuntarConduccion
 import com.cristinachdr.mitacografo.domain.usecase.DatosFin
 import com.cristinachdr.mitacografo.domain.usecase.FinalizarJornada
 import com.cristinachdr.mitacografo.domain.usecase.ObtenerJornadaActual
 import com.cristinachdr.mitacografo.domain.usecase.ObtenerPreferenciasPaises
 import com.cristinachdr.mitacografo.domain.usecase.TerminarPausa
+import com.cristinachdr.mitacografo.feature.startday.regionPara
 import com.cristinachdr.mitacografo.ui.ErrorCampo
+import com.cristinachdr.mitacografo.ui.casillasConduccion
 import com.cristinachdr.mitacografo.ui.errorMinutos
 import com.cristinachdr.mitacografo.ui.leerConduccion
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -26,6 +31,7 @@ import java.time.Clock
 import java.time.Duration
 import java.time.LocalDateTime
 import java.time.ZoneId
+import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
 import javax.inject.Inject
 
@@ -38,13 +44,27 @@ data class FinalizarJornadaUiState(
     val conduccionHoras: String = "",
     val conduccionMinutos: String = "",
     val pais: String = "",
+    /** Comunidad autónoma, si el país es España (MT-55). */
+    val region: String = "",
     /** Qué países salen primero en el selector (recientes y lo elegido en Ajustes). */
     val paises: PreferenciasPaises = PreferenciasPaises(),
     val ciudad: String = "",
     val observaciones: String = "",
     val errorKm: ErrorCampo? = ErrorCampo.OBLIGATORIO,
     val errorMinutos: ErrorCampo? = null,
+    /** Cuándo se apuntó la conducción «hasta ahora» (MT-53), en la zona del móvil; `null` si no se ha apuntado. */
+    val conduccionApuntadaEn: ZonedDateTime? = null,
+    val apuntando: Boolean = false,
+    /** La zona de Ajustes: en ella se mira la medianoche del domingo, como el motor de reglas. */
+    val zonaReferencia: ZoneId? = null,
+    /** El lunes a las 00:00 que cruza la jornada (MT-50); `null` si no cruza ninguno. */
+    val medianoche: ZonedDateTime? = null,
+    val antesHoras: String = "",
+    val antesMinutos: String = "",
+    val errorMinutosAntes: ErrorCampo? = null,
     val errores: Set<ErrorJornada> = emptySet(),
+    /** La hora de fin es la de ahora (no la ha tocado): se va moviendo sola cada minuto. */
+    val horaAutomatica: Boolean = true,
     /** Se calculan en vivo mientras el conductor escribe. */
     val kmRecorridos: Int? = null,
     val duracion: Duration? = null,
@@ -56,7 +76,23 @@ data class FinalizarJornadaUiState(
 
     val puedeGuardar: Boolean
         get() =
-            jornada != null && !guardando && errorKm == null && errorMinutos == null && errores.isEmpty()
+            jornada != null &&
+                !guardando &&
+                errorKm == null &&
+                errorMinutos == null &&
+                errorMinutosAntes == null &&
+                errores.isEmpty()
+
+    /**
+     * Los errores que se enseñan (MT-62): recién iniciada la jornada, la hora de fin automática es la misma que la de
+     * inicio y salía «La hora de fin tiene que ser posterior…» sin haber tocado nada. Un minuto después ya no pasa.
+     */
+    val erroresVisibles: Set<ErrorJornada>
+        get() = if (horaAutomatica) errores - ErrorJornada.FIN_NO_POSTERIOR_AL_INICIO else errores
+
+    /** Se puede apuntar la conducción «hasta ahora» si hay algo escrito y bien. */
+    val puedeApuntar: Boolean
+        get() = jornada != null && !apuntando && !guardando && errorMinutos == null && conduccion() != null
 }
 
 @HiltViewModel
@@ -67,6 +103,8 @@ class FinalizarJornadaViewModel
         private val obtenerJornadaActual: ObtenerJornadaActual,
         private val obtenerPreferenciasPaises: ObtenerPreferenciasPaises,
         private val terminarPausa: TerminarPausa,
+        private val apuntarConduccion: ApuntarConduccion,
+        private val settings: SettingsRepository,
         private val clock: Clock,
     ) : ViewModel() {
         private val _uiState =
@@ -82,11 +120,19 @@ class FinalizarJornadaViewModel
             viewModelScope.launch {
                 val abierta = obtenerJornadaActual().first()
                 val paises = obtenerPreferenciasPaises()
+                val zonaReferencia = settings.observar().first().zonaReferencia
+                // La conducción apuntada durante la jornada (MT-53) sale ya escrita.
+                val (horas, minutos) = casillasConduccion(abierta?.conduccionTacografo)
                 actualizar {
                     copy(
                         jornada = abierta,
+                        zonaReferencia = zonaReferencia,
+                        conduccionHoras = horas,
+                        conduccionMinutos = minutos,
+                        conduccionApuntadaEn = abierta?.conduccionApuntadaEn?.atZone(clock.zone),
                         // Normalmente se termina en el mismo país en el que se empezó.
                         pais = abierta?.paisInicio.orEmpty(),
+                        region = abierta?.regionInicio.orEmpty(),
                         paises = paises,
                         observaciones = abierta?.observaciones.orEmpty(),
                         cargando = false,
@@ -119,7 +165,38 @@ class FinalizarJornadaViewModel
 
         fun onConduccionMinutos(valor: String) = actualizar { copy(conduccionMinutos = valor.take(2)) }
 
-        fun onPais(valor: String) = actualizar { copy(pais = valor) }
+        fun onAntesHoras(valor: String) = actualizar { copy(antesHoras = valor.take(2)) }
+
+        fun onAntesMinutos(valor: String) = actualizar { copy(antesMinutos = valor.take(2)) }
+
+        /** «Apuntar la conducción de ahora» (MT-53): la guarda en la jornada en curso sin finalizarla. */
+        fun onApuntarConduccion() {
+            val estado = _uiState.value
+            val conduccion = estado.conduccion()
+            if (!estado.puedeApuntar || conduccion == null) return
+            _uiState.update { it.copy(apuntando = true) }
+            viewModelScope.launch {
+                when (val resultado = apuntarConduccion(conduccion)) {
+                    is ResultadoJornada.Ok -> {
+                        actualizar {
+                            copy(
+                                apuntando = false,
+                                jornada = resultado.valor,
+                                conduccionApuntadaEn = resultado.valor.conduccionApuntadaEn?.atZone(clock.zone),
+                            )
+                        }
+                    }
+
+                    is ResultadoJornada.Invalida -> {
+                        _uiState.update { it.copy(apuntando = false, errores = resultado.errores) }
+                    }
+                }
+            }
+        }
+
+        fun onPais(valor: String) = actualizar { copy(pais = valor, region = regionPara(valor, region)) }
+
+        fun onRegion(valor: String) = actualizar { copy(region = valor) }
 
         fun onCiudad(valor: String) = actualizar { copy(ciudad = valor) }
 
@@ -138,8 +215,10 @@ class FinalizarJornadaViewModel
                         zona = estado.zona,
                         kmFin = km,
                         pais = estado.pais,
+                        region = estado.region,
                         ciudad = estado.ciudad,
                         conduccionTacografo = estado.conduccion(),
+                        conduccionAntesMedianoche = estado.antesMedianoche(),
                         observaciones = estado.observaciones,
                     )
                 when (val resultado = finalizarJornada(datos)) {
@@ -157,7 +236,7 @@ class FinalizarJornadaViewModel
         }
 
         private fun actualizar(cambio: FinalizarJornadaUiState.() -> FinalizarJornadaUiState) {
-            _uiState.update { it.cambio().validado() }
+            _uiState.update { it.cambio().copy(horaAutomatica = !horaElegida).validado() }
         }
 
         /** Valida los campos y recalcula km recorridos y duración con lo que hay escrito. */
@@ -170,20 +249,35 @@ class FinalizarJornadaViewModel
                     else -> null
                 }
             val errorMinutos = errorMinutos(conduccionMinutos)
+            val errorMinutosAntes = errorMinutos(antesMinutos)
 
-            val abierta = jornada ?: return copy(errorKm = errorKm, errorMinutos = errorMinutos)
+            val abierta =
+                jornada ?: return copy(
+                    errorKm = errorKm,
+                    errorMinutos = errorMinutos,
+                    errorMinutosAntes = errorMinutosAntes,
+                )
             val fin = fechaHora.atZone(zona).toInstant()
-            val borrador =
+            val sinAntes =
                 abierta.copy(
                     fin = fin,
                     zonaFin = zona,
                     kmFin = kmNumero,
                     conduccionTacografo = if (errorMinutos == null) conduccion() else null,
+                    conduccionApuntadaEn = null,
                 )
-            return copy(
+            val medianoche = sinAntes.cruceDeSemana(zonaReferencia)
+            val conMedianoche = copy(medianoche = medianoche?.atZone(zonaReferencia ?: abierta.zonaInicio))
+            val borrador =
+                sinAntes.copy(
+                    conduccionAntesMedianoche =
+                        if (errorMinutosAntes == null) conMedianoche.antesMedianoche() else null,
+                )
+            return conMedianoche.copy(
                 errorKm = errorKm,
                 errorMinutos = errorMinutos,
-                errores = validarJornada(borrador, clock.instant()),
+                errorMinutosAntes = errorMinutosAntes.takeIf { medianoche != null },
+                errores = validarJornada(borrador, clock.instant(), zonaReferencia = zonaReferencia),
                 kmRecorridos = borrador.kmRecorridos,
                 duracion = if (fin.isAfter(abierta.inicio)) Duration.between(abierta.inicio, fin) else null,
             )
@@ -192,3 +286,7 @@ class FinalizarJornadaViewModel
 
 /** Conducción escrita en horas y minutos. Si las dos casillas están vacías, `null` (no apuntada). */
 internal fun FinalizarJornadaUiState.conduccion(): Duration? = leerConduccion(conduccionHoras, conduccionMinutos)
+
+/** La de antes de medianoche del domingo, solo si la jornada la cruza. */
+internal fun FinalizarJornadaUiState.antesMedianoche(): Duration? =
+    if (medianoche == null) null else leerConduccion(antesHoras, antesMinutos)

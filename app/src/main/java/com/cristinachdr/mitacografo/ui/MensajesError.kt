@@ -14,6 +14,9 @@ enum class ErrorCampo(
     OBLIGATORIO(R.string.error_obligatorio),
     NO_ES_NUMERO(R.string.error_no_numero),
     MINUTOS_INVALIDOS(R.string.error_minutos),
+
+    /** Más de 56 h de conducción en una semana (art. 6.2): no puede ser (MT-59). */
+    MAS_DE_56_HORAS(R.string.error_mas_de_56_horas),
 }
 
 /** El dominio no sabe de idiomas: aquí se traduce cada error a un texto de `strings.xml`. */
@@ -34,6 +37,8 @@ val ErrorJornada.mensaje: Int
             ErrorJornada.CONDUCCION_MAYOR_QUE_JORNADA -> R.string.error_conduccion_mayor
             ErrorJornada.SOLAPA_CON_OTRA_JORNADA -> R.string.error_solapa
             ErrorJornada.FALTA_EL_FIN -> R.string.error_falta_fin
+            ErrorJornada.ANTES_MEDIANOCHE_SIN_TOTAL -> R.string.error_antes_medianoche_sin_total
+            ErrorJornada.ANTES_MEDIANOCHE_NO_CUADRA -> R.string.error_antes_medianoche_no_cuadra
         }
 
 @get:StringRes
@@ -61,6 +66,8 @@ val ErrorViaje.mensaje: Int
             ErrorViaje.INICIO_EN_EL_FUTURO -> R.string.error_inicio_futuro
             ErrorViaje.FIN_NO_POSTERIOR_AL_INICIO -> R.string.error_fin_no_posterior
             ErrorViaje.FIN_EN_EL_FUTURO -> R.string.error_fin_futuro
+            ErrorViaje.FALTA_EL_FIN -> R.string.error_falta_fin
+            ErrorViaje.SOLAPA_CON_OTRO_VIAJE -> R.string.error_viaje_solapa
         }
 
 /** Nombre de cada clase de descanso para el chip de la lista. El semanal reducido lleva la deuda (`%1$s`). */

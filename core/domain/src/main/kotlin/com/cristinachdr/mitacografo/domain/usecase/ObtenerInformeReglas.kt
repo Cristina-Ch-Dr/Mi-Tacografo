@@ -1,6 +1,7 @@
 package com.cristinachdr.mitacografo.domain.usecase
 
 import com.cristinachdr.mitacografo.domain.model.completarDescansos
+import com.cristinachdr.mitacografo.domain.model.conSemanalEnCurso
 import com.cristinachdr.mitacografo.domain.port.DescansoRepository
 import com.cristinachdr.mitacografo.domain.port.JornadaRepository
 import com.cristinachdr.mitacografo.domain.port.SettingsRepository
@@ -32,12 +33,14 @@ class ObtenerInformeReglas
                     ContextoReglas(
                         jornadas = j,
                         // El tiempo entre jornadas cuenta como descanso aunque no esté apuntado (MT-46).
-                        descansos = completarDescansos(j, d),
+                        // Y el semanal que lleva ahora mismo, si ya pasa de 24 h (MT-62).
+                        descansos = conSemanalEnCurso(j, completarDescansos(j, d), clock.instant()),
                         descansoEntreJornadas = true,
                         zonaReferencia = ajustes.zonaReferencia,
                         ahora = clock.instant(),
                         paisEmpresa = ajustes.paisEmpresa,
                         paisResidencia = ajustes.paisResidencia,
+                        ajuste = ajustes.ajusteSemanas,
                     ),
                 )
             }

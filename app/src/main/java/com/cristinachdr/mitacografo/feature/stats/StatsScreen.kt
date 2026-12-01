@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -50,8 +51,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cristinachdr.mitacografo.R
 import com.cristinachdr.mitacografo.domain.model.ClaseDescanso
 import com.cristinachdr.mitacografo.domain.model.KmDia
+import com.cristinachdr.mitacografo.domain.model.PeriodoExport
 import com.cristinachdr.mitacografo.domain.model.ResumenPeriodo
+import com.cristinachdr.mitacografo.feature.export.BotonExportar
 import com.cristinachdr.mitacografo.ui.components.BigButton
+import com.cristinachdr.mitacografo.ui.components.ICONO_FLECHA
+import com.cristinachdr.mitacografo.ui.components.TAMANO_FLECHA
+import com.cristinachdr.mitacografo.ui.format
 import com.cristinachdr.mitacografo.ui.formatoDiaSemana
 import com.cristinachdr.mitacografo.ui.formatoFecha
 import com.cristinachdr.mitacografo.ui.nombre
@@ -63,29 +69,6 @@ import java.time.LocalDate
 @Composable
 fun StatsScreen(viewModel: ResumenViewModel = hiltViewModel()) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
-    val context = LocalContext.current
-
-    val guardar =
-        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
-            uri?.let { viewModel.onGuardarEn(it.toString()) }
-        }
-
-    // Cuando el PDF está listo, se abre el menú de compartir de Android (WhatsApp, correo, Drive…).
-    val compartir = estado.compartir
-    val tituloCompartir = stringResource(R.string.pdf_compartir_titulo)
-    LaunchedEffect(compartir) {
-        if (compartir != null) {
-            val envio =
-                Intent(Intent.ACTION_SEND).apply {
-                    type = "application/pdf"
-                    putExtra(Intent.EXTRA_STREAM, compartir.toUri())
-                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                }
-            context.startActivity(Intent.createChooser(envio, tituloCompartir))
-            viewModel.onCompartido()
-        }
-    }
-
     ResumenContent(
         estado = estado,
         acciones =
@@ -93,9 +76,10 @@ fun StatsScreen(viewModel: ResumenViewModel = hiltViewModel()) {
                 onSemanas = viewModel::onSemanas,
                 onAnterior = viewModel::onAnterior,
                 onSiguiente = viewModel::onSiguiente,
-                onCompartir = viewModel::onCompartir,
-                onGuardar = { guardar.launch(viewModel.nombreArchivo()) },
             ),
+        exportar = {
+            BotonExportar(periodoInicial = { estado.periodo?.let { PeriodoExport.Semanas(it.desde, it.semanas) } })
+        },
     )
 }
 
@@ -103,8 +87,6 @@ data class AccionesResumen(
     val onSemanas: (Int) -> Unit = {},
     val onAnterior: () -> Unit = {},
     val onSiguiente: () -> Unit = {},
-    val onCompartir: () -> Unit = {},
-    val onGuardar: () -> Unit = {},
 )
 
 /** La semana o la bisemana, como la suma que se hace en la libreta. */
@@ -113,6 +95,7 @@ fun ResumenContent(
     estado: ResumenUiState,
     acciones: AccionesResumen,
     modifier: Modifier = Modifier,
+    exportar: @Composable () -> Unit = {},
 ) {
     val resumen = estado.resumen
     Column(
@@ -138,10 +121,11 @@ fun ResumenContent(
         if (resumen == null) return@Column
 
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = acciones.onAnterior) {
+            IconButton(onClick = acciones.onAnterior, modifier = Modifier.size(TAMANO_FLECHA)) {
                 Icon(
                     Icons.AutoMirrored.Filled.KeyboardArrowLeft,
                     contentDescription = stringResource(R.string.resumen_anterior),
+                    modifier = Modifier.size(ICONO_FLECHA),
                 )
             }
             Text(
@@ -156,10 +140,15 @@ fun ResumenContent(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.weight(1f),
             )
-            IconButton(onClick = acciones.onSiguiente, enabled = estado.puedeAvanzar) {
+            IconButton(
+                onClick = acciones.onSiguiente,
+                enabled = estado.puedeAvanzar,
+                modifier = Modifier.size(TAMANO_FLECHA),
+            ) {
                 Icon(
                     Icons.AutoMirrored.Filled.KeyboardArrowRight,
                     contentDescription = stringResource(R.string.resumen_siguiente),
+                    modifier = Modifier.size(ICONO_FLECHA),
                 )
             }
         }
@@ -174,31 +163,8 @@ fun ResumenContent(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
-        BigButton(
-            text = stringResource(R.string.accion_compartir_pdf),
-            onClick = acciones.onCompartir,
-            enabled = !estado.exportando,
-            icon = Icons.Filled.Share,
-        )
-        OutlinedButton(
-            onClick = acciones.onGuardar,
-            enabled = !estado.exportando,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-        ) { Text(stringResource(R.string.accion_guardar_pdf), style = MaterialTheme.typography.titleMedium) }
-        estado.mensaje?.let {
-            Text(
-                stringResource(if (it == MensajeResumen.PDF_GUARDADO) R.string.pdf_guardado else R.string.pdf_error),
-                style = MaterialTheme.typography.bodyLarge,
-                color =
-                    if (it ==
-                        MensajeResumen.PDF_GUARDADO
-                    ) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.error
-                    },
-            )
-        }
+        // PDF y CSV de esta semana, o de otro periodo (MT-33).
+        exportar()
     }
 }
 

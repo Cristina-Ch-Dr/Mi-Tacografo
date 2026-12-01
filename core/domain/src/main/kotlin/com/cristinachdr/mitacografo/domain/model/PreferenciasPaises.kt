@@ -24,4 +24,15 @@ data class PreferenciasPaises(
 ) {
     /** `true` si el conductor ha elegido algo; si no, no hay sección «Otros países». */
     val hayFiltro: Boolean get() = habituales.isNotEmpty() || continentes.isNotEmpty()
+
+    /**
+     * Los botones rápidos encima del campo de país (MT-63): los recientes y luego los habituales, sin repetir y como
+     * mucho [MAX_RAPIDOS]. Así casi nunca hace falta escribir.
+     */
+    val rapidos: List<String>
+        get() = (recientes + habituales.sorted()).filter { it.isNotBlank() }.distinct().take(MAX_RAPIDOS)
+
+    companion object {
+        const val MAX_RAPIDOS = 6
+    }
 }

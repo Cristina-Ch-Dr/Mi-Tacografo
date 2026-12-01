@@ -56,3 +56,10 @@ private fun BigButtonPreview() {
         BigButton(text = "Iniciar jornada", onClick = {}, icon = Icons.Filled.PlayArrow)
     }
 }
+
+/** Flechas ‹ › de semana o de periodo (MT-63): grandes, para tocarlas con guantes o con el camión en marcha. */
+val TAMANO_FLECHA = 56.dp
+val ICONO_FLECHA = 36.dp
+
+/** Altura mínima de lo que se toca (MT-63): 48 dp, la de Material; los chips por defecto son de 32 dp. */
+val ALTURA_TACTIL = 48.dp

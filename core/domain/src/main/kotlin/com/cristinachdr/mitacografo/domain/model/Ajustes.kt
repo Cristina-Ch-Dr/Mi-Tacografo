@@ -1,13 +1,14 @@
 package com.cristinachdr.mitacografo.domain.model
 
 import java.time.Duration
+import java.time.Instant
 import java.time.ZoneId
 
 /**
  * Preferencias del conductor.
  *
- * El idioma no está aquí: lo gestiona Android con el idioma por app
- * (Ajustes del sistema → Apps → Mi Tacógrafo → Idioma).
+ * El idioma no está aquí: es del móvil y lo gestiona Android con el idioma por app (MT-34, `IdiomaApp`), que se
+ * cambia en Ajustes → «Idioma de la app» (y en Android 13+ también en Ajustes del sistema → Apps → Mi Tacógrafo).
  */
 data class Ajustes(
     val avisos: List<AvisoConfig> = AvisoConfig.POR_DEFECTO,
@@ -23,6 +24,22 @@ data class Ajustes(
     val paisesHabituales: Set<String> = emptySet(),
     /** Continentes por los que suele trabajar: sus países salen primero. Vacío = todos. */
     val continentes: Set<Continente> = emptySet(),
+    /** Cuánto antes de la hora de salida suena el despertador (MT-57). */
+    val antelacionDespertador: Duration = ANTELACION_DESPERTADOR_POR_DEFECTO,
+    /** Tono del despertador (una dirección `content://` de Android). `null` = el de alarma del móvil. Es de este móvil. */
+    val tonoDespertador: String? = null,
+    /** A qué hora está puesto el despertador; `null` = no hay. Es de este móvil. */
+    val despertador: Instant? = null,
+    /** Lo que cobra, para la pantalla Salario (MT-58). */
+    val salario: ConfigSalario = ConfigSalario(),
+    /** Horas de salida cambiadas a mano en «Cuándo salir» (MT-60). Son de este móvil y de una jornada. */
+    val salidasManuales: SalidasManuales? = null,
+    /** Lo que ya llevaba antes de empezar a usar la app (MT-59). `null` = no se ha rellenado. */
+    val ajusteSemanas: AjusteSemanas? = null,
+    /** La copia automática (MT-61). Es de este móvil: no va en la copia. */
+    val copias: EstadoCopias = EstadoCopias(),
+    /** Ya ha pasado por la bienvenida del primer arranque (MT-36). Es de este móvil: no va en la copia. */
+    val bienvenidaVista: Boolean = false,
 )
 
 /**

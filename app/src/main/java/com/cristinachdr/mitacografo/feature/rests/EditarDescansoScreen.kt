@@ -103,8 +103,8 @@ fun EditarDescansoContent(
         modifier =
             modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
                 .imePadding()
+                .verticalScroll(rememberScrollState())
                 .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -149,6 +149,7 @@ fun EditarDescansoContent(
             onCambio = acciones.onPais,
             etiqueta = stringResource(R.string.campo_pais),
             preferencias = estado.paises,
+            rapidos = true,
         )
         HorizontalDivider()
         CampoTexto(

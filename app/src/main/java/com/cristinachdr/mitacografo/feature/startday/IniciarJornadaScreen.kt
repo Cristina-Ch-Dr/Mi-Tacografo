@@ -38,8 +38,10 @@ import com.cristinachdr.mitacografo.ui.components.BigButton
 import com.cristinachdr.mitacografo.ui.components.CampoFechaHora
 import com.cristinachdr.mitacografo.ui.components.CampoNumero
 import com.cristinachdr.mitacografo.ui.components.CampoPais
+import com.cristinachdr.mitacografo.ui.components.CampoRegion
 import com.cristinachdr.mitacografo.ui.components.CampoTexto
 import com.cristinachdr.mitacografo.ui.components.ListaErrores
+import com.cristinachdr.mitacografo.ui.components.MasDatos
 import com.cristinachdr.mitacografo.ui.formatoDiaSemana
 import com.cristinachdr.mitacografo.ui.textoDuracion
 import com.cristinachdr.mitacografo.ui.theme.MiTacografoTheme
@@ -58,6 +60,7 @@ fun IniciarJornadaContent(
     onIniciar: () -> Unit,
     modifier: Modifier = Modifier,
     enPantallaPropia: Boolean = true,
+    onRegion: (String) -> Unit = {},
 ) {
     // Dentro de Inicio (MT-51) el formulario no se desplaza solo: lo hace la pantalla entera.
     Column(
@@ -65,8 +68,8 @@ fun IniciarJornadaContent(
             if (enPantallaPropia) {
                 modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
                     .imePadding()
+                    .verticalScroll(rememberScrollState())
                     .padding(16.dp)
             } else {
                 modifier.fillMaxWidth()
@@ -95,15 +98,22 @@ fun IniciarJornadaContent(
             onCambio = onPais,
             etiqueta = stringResource(R.string.campo_pais),
             preferencias = estado.paises,
+            rapidos = true,
         )
-        CampoTexto(valor = estado.ciudad, onCambio = onCiudad, etiqueta = stringResource(R.string.campo_ciudad))
-        CampoTexto(
-            valor = estado.observaciones,
-            onCambio = onObservaciones,
-            etiqueta = stringResource(R.string.campo_observaciones),
-            unaLinea = false,
-        )
-        ListaErrores(estado.errores)
+        // Lo de cada día arriba; lo demás, plegado (MT-62).
+        MasDatos(
+            abierto = estado.ciudad.isNotBlank() || estado.observaciones.isNotBlank() || estado.region.isNotBlank(),
+        ) {
+            CampoRegion(pais = estado.pais, valor = estado.region, onCambio = onRegion)
+            CampoTexto(valor = estado.ciudad, onCambio = onCiudad, etiqueta = stringResource(R.string.campo_ciudad))
+            CampoTexto(
+                valor = estado.observaciones,
+                onCambio = onObservaciones,
+                etiqueta = stringResource(R.string.campo_observaciones),
+                unaLinea = false,
+            )
+        }
+        ListaErrores(estado.erroresVisibles)
         BigButton(
             text = stringResource(R.string.accion_iniciar_jornada),
             onClick = onIniciar,

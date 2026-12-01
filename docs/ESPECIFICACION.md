@@ -603,7 +603,7 @@ Con un toque se crea el descanso. Es el usuario quien lo confirma, así que no s
 
 > ⚠️ Si se pierde el keystore, no se puede actualizar la app sin desinstalarla, y desinstalar **borra los datos**. Guardar copia del keystore en dos sitios seguros.
 
-**README (en inglés):** capturas, diagrama de arquitectura, decisiones técnicas, cómo compilar y aviso legal.
+**README (en español, con un resumen en inglés):** capturas, diagrama de arquitectura, decisiones técnicas, cómo compilar y aviso legal.
 
 ---
 

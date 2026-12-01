@@ -16,6 +16,9 @@ import kotlinx.serialization.Serializable
 /** Resumen y PDF: desde MT-51 se abre desde el Historial, ya no es una pestaña. */
 @Serializable data object RutaResumen
 
+/** Salario del periodo, con sus viajes y gastos (MT-58). Se abre desde Viajes. */
+@Serializable data object RutaSalario
+
 @Serializable data object RutaAjustes
 
 /** Lista de pausas y descansos: la pestaña Descanso (MT-51). */
@@ -31,9 +34,9 @@ import kotlinx.serialization.Serializable
     val lunes: String,
 )
 
-/** Detalle de un viaje: sus jornadas y km, y corregirlo o borrarlo. */
+/** Detalle de un viaje: sus jornadas y km, y corregirlo o borrarlo; con [id] = 0, añadir uno pasado (MT-52). */
 @Serializable data class RutaViaje(
-    val id: Long,
+    val id: Long = 0,
 )
 
 /** Detalle de una jornada del historial, para corregirla o borrarla; con [id] = 0, añadir una pasada (MT-47). */

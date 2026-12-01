@@ -9,10 +9,10 @@
     <string name="nav_resumen">Підсумок</string>
     <string name="nav_ajustes">Налаштування</string>
     <string name="nav_descanso">Відпочинок</string>
-    <string name="accion_resumen_pdf">Підсумок і PDF</string>
+    <string name="accion_resumen_pdf">Підсумок і експорт</string>
     <string name="historial_total_titulo">Усього</string>
-    <string name="historial_total_km">%1$s км</string>
-    <string name="historial_total_conduccion">%1$s водіння</string>
+    <string name="historial_total_km">%1$s км</string>
+    <string name="historial_total_conduccion">%1$s керування</string>
 
     <!-- Acciones -->
     <string name="accion_volver">Назад</string>
@@ -60,14 +60,14 @@
     <string name="campo_minutos">Хвилини</string>
 
     <!-- Finalizar jornada -->
-    <string name="fin_resumen_inicio">Почався о %1$s · %2$s, %3$s км</string>
+    <string name="fin_resumen_inicio">Почався о %1$s · %2$s, %3$s км</string>
     <string name="fin_conduccion_ayuda">Якщо не вказати, правила покажуть «Не перевірено».</string>
-    <string name="fin_km_recorridos">Пройдено %1$s км</string>
+    <string name="fin_km_recorridos">Пройдено %1$s км</string>
     <string name="fin_duracion">Тривалість робочого дня: %1$s</string>
     <string name="fin_sin_jornada">Немає активного робочого дня.</string>
 
     <!-- Formatos -->
-    <string name="formato_duracion">%1$d год %2$02d хв</string>
+    <string name="formato_duracion">%1$d год %2$02d хв</string>
 
     <!-- Errores de campo -->
     <string name="error_obligatorio">Обовʼязково</string>
@@ -91,8 +91,8 @@
 
     <!-- Avisos (notificaciones) -->
     <string name="canal_avisos_nombre">Нагадування робочого дня</string>
-    <string name="canal_avisos_descripcion">Нагадування через стільки годин роботи, скільки ви оберете в Налаштуваннях (стандартно 12 год 30, 13 год, 14 год 30 і 15 год).</string>
-    <string name="aviso_titulo">Робочий день триває %1$d год %2$02d хв</string>
+    <string name="canal_avisos_descripcion">Нагадування через стільки годин роботи, скільки ви оберете в Налаштуваннях (стандартно 12 год 30, 13 год, 14 год 30 і 15 год).</string>
+    <string name="aviso_titulo">Робочий день триває %1$d год %2$02d хв</string>
     <string name="aviso_texto">Особисте нагадування: перевірте, коли вам потрібно відпочити. Це не повідомлення про порушення.</string>
     <string name="aviso_prueba_titulo">Тестове нагадування</string>
     <string name="aviso_prueba_texto">Нагадування «Мій Тахограф» надходять на цей телефон.</string>
@@ -108,12 +108,12 @@
     <!-- Ajustes -->
     <string name="ajustes_seccion_avisos">Нагадування</string>
     <string name="ajustes_avisos_ayuda">Час від початку робочого дня. Це особисті нагадування. Торкніться часу, щоб його змінити.</string>
-    <string name="aviso_explicacion_1230">За 30 хв до межі зі звичайним відпочинком (11 год)</string>
-    <string name="aviso_explicacion_13">Межа зі звичайним відпочинком (11 год)</string>
-    <string name="aviso_explicacion_1430">За 30 хв до межі зі скороченим відпочинком (9 год)</string>
-    <string name="aviso_explicacion_15">Межа зі скороченим відпочинком (9 год)</string>
+    <string name="aviso_explicacion_1230">За 30 хв до межі зі звичайним відпочинком (11 год)</string>
+    <string name="aviso_explicacion_13">Межа зі звичайним відпочинком (11 год)</string>
+    <string name="aviso_explicacion_1430">За 30 хв до межі зі скороченим відпочинком (9 год)</string>
+    <string name="aviso_explicacion_15">Межа зі скороченим відпочинком (9 год)</string>
     <string name="aviso_explicacion_propio">Власне нагадування</string>
-    <string name="ajustes_avisos_por_defecto">Стандартні нагадування — це 24 години доби мінус щоденний відпочинок: 24 год − 11 год звичайного відпочинку = 13 год роботи; 24 год − 9 год скороченого відпочинку = 15 год. Нагадування о 12 год 30 і 14 год 30 спрацьовують за пів години до цього.</string>
+    <string name="ajustes_avisos_por_defecto">Стандартні нагадування — це 24 години доби мінус щоденний відпочинок: 24 год − 11 год звичайного відпочинку = 13 год роботи; 24 год − 9 год скороченого відпочинку = 15 год. Нагадування о 12 год 30 і 14 год 30 спрацьовують за пів години до цього.</string>
     <string name="ajustes_sin_avisos">Нагадувань немає: протягом робочого дня нічого не спрацює.</string>
     <string name="ajustes_anadir_aviso">Додати нагадування</string>
     <plurals name="ajustes_maximo_avisos">
@@ -126,9 +126,9 @@
     <string name="ajustes_cambiar_hora_aviso">Змінити час</string>
     <string name="aviso_nuevo_titulo">Нове нагадування</string>
     <string name="aviso_editar_titulo">Змінити нагадування</string>
-    <string name="aviso_editor_ayuda">Через скільки часу від початку робочого дня? Від 1 до 24 год.</string>
+    <string name="aviso_editor_ayuda">Через скільки часу від початку робочого дня? Від 1 до 24 год.</string>
     <string name="aviso_borrar">Видалити це нагадування</string>
-    <string name="error_aviso_rango">Має бути від 1 до 24 год.</string>
+    <string name="error_aviso_rango">Має бути від 1 до 24 год.</string>
     <string name="error_aviso_repetido">Нагадування на цей час уже є.</string>
     <string name="error_aviso_demasiados">Більше нагадувань додати не можна.</string>
     <string name="ajustes_probar_aviso">Перевірити нагадування</string>
@@ -144,16 +144,16 @@
     <string name="pantalla_pendiente">Незабаром</string>
 
     <!-- Історія -->
-    <string name="historial_vacio">Ще немає робочих днів. Коли завершите перший, він з’явиться тут. Попередні можна внести кнопкою «Додати робочий день».</string>
-    <string name="historial_total_semana">%1$s км · %2$s водіння</string>
-    <string name="historial_total_semana_incompleta">%1$s км · %2$s водіння (не все записано)</string>
+    <string name="historial_vacio">Робочих днів ще немає. Коли завершите перший, він зʼявиться тут. Ті, що вже були, можна додати на Головній кнопкою «Додати минулий робочий день».</string>
+    <string name="historial_total_semana">%1$s км · %2$s керування</string>
+    <string name="historial_total_semana_incompleta">%1$s км · %2$s керування (не все записано)</string>
     <string name="historial_dia">%1$s · %2$s</string>
     <string name="historial_en_curso">Триває з %1$s</string>
     <string name="historial_horas">%1$s – %2$s</string>
     <string name="historial_horas_otro_dia">%1$s – %2$s (%3$s)</string>
-    <string name="historial_km">%1$s км</string>
-    <string name="historial_conduccion">Водіння %1$s</string>
-    <string name="historial_sin_conduccion">Водіння не записано</string>
+    <string name="historial_km">%1$s км</string>
+    <string name="historial_conduccion">Керування %1$s</string>
+    <string name="historial_sin_conduccion">Керування не записано</string>
 
     <!-- Деталі та редагування робочого дня -->
     <string name="editar_titulo">Робочий день</string>
@@ -286,34 +286,34 @@
     <string name="sonido_ninguno">немає (без звуку)</string>
 
     <!-- Viajes (MT-18) -->
-    <string name="viajes_explicacion">Рейс об’єднує кілька робочих днів (наприклад, туди й назад). Поки триває рейс, кожен новий робочий день записується в нього сам.</string>
-    <string name="accion_iniciar_viaje">Почати рейс</string>
-    <string name="accion_finalizar_viaje">Завершити рейс</string>
-    <string name="viaje_en_curso">Поточний рейс</string>
-    <string name="viaje_nombre">Назва рейсу</string>
-    <string name="viaje_nombre_propuesto">Рейс від %1$s</string>
+    <string name="viajes_explicacion">Поїздка об’єднує кілька робочих днів (наприклад, туди й назад). Поки триває поїздка, кожен новий робочий день записується в неї сам.</string>
+    <string name="accion_iniciar_viaje">Почати поїздку</string>
+    <string name="accion_finalizar_viaje">Завершити поїздку</string>
+    <string name="viaje_en_curso">Поточна поїздка</string>
+    <string name="viaje_nombre">Назва поїздки</string>
+    <string name="viaje_nombre_propuesto">Поїздка від %1$s</string>
     <string name="viaje_desde">З %1$s</string>
     <string name="viaje_paises">Країни: %1$s</string>
-    <string name="viajes_anteriores">Попередні рейси</string>
-    <string name="viajes_vacio">Ще немає завершених рейсів.</string>
-    <string name="finalizar_viaje_titulo">Завершити рейс?</string>
+    <string name="viajes_anteriores">Попередні поїздки</string>
+    <string name="viajes_vacio">Ще немає завершених поїздок.</string>
+    <string name="finalizar_viaje_titulo">Завершити поїздку?</string>
     <string name="finalizar_viaje_texto">Робочі дні, які ви почнете відтепер, більше не записуватимуться в «%1$s».</string>
-    <string name="viaje_titulo">Рейс</string>
-    <string name="viaje_jornadas">Робочі дні рейсу</string>
-    <string name="viaje_sin_jornadas">У цьому рейсі ще немає робочих днів.</string>
-    <string name="accion_borrar_viaje">Видалити рейс</string>
-    <string name="borrar_viaje_titulo">Видалити цей рейс?</string>
-    <string name="borrar_viaje_texto">Його робочі дні не видаляються: вони залишаться в історії, без рейсу.</string>
-    <string name="error_viaje_no_existe">Цього рейсу вже немає.</string>
-    <string name="error_viaje_en_curso">Вже триває рейс: завершіть його, перш ніж почати інший.</string>
-    <string name="error_viaje_sin_en_curso">Зараз немає рейсу.</string>
-    <string name="error_viaje_sin_nombre">Дайте рейсу назву.</string>
-    <string name="inicio_viaje">Рейс: %1$s</string>
+    <string name="viaje_titulo">Поїздка</string>
+    <string name="viaje_jornadas">Робочі дні поїздки</string>
+    <string name="viaje_sin_jornadas">У цій поїздці ще немає робочих днів.</string>
+    <string name="accion_borrar_viaje">Видалити поїздку</string>
+    <string name="borrar_viaje_titulo">Видалити цю поїздку?</string>
+    <string name="borrar_viaje_texto">Її робочі дні не видаляються: вони залишаться в історії, без поїздки.</string>
+    <string name="error_viaje_no_existe">Цієї поїздки вже немає.</string>
+    <string name="error_viaje_en_curso">Вже триває поїздка: завершіть її, перш ніж почати іншу.</string>
+    <string name="error_viaje_sin_en_curso">Зараз немає поїздки.</string>
+    <string name="error_viaje_sin_nombre">Дайте поїздці назву.</string>
+    <string name="inicio_viaje">Поїздка: %1$s</string>
     <plurals name="viaje_resumen">
-        <item quantity="one">%1$s км · %2$d робочий день</item>
-        <item quantity="few">%1$s км · %2$d робочі дні</item>
-        <item quantity="many">%1$s км · %2$d робочих днів</item>
-        <item quantity="other">%1$s км · %2$d робочого дня</item>
+        <item quantity="one">%1$s км · %2$d робочий день</item>
+        <item quantity="few">%1$s км · %2$d робочі дні</item>
+        <item quantity="many">%1$s км · %2$d робочих днів</item>
+        <item quantity="other">%1$s км · %2$d робочого дня</item>
     </plurals>
 
     <!-- Reglas de descanso semanal (MT-28) -->
@@ -325,27 +325,27 @@
     <string name="estado_excedido">Перевищено</string>
     <string name="estado_no_verificado">Не перевірено</string>
     <string name="regla_conduccion_diaria">Керування за день</string>
-    <string name="regla_conduccion_diaria_exp">Не більше 9 год; до 10 год двічі на тиждень (ст. 6.1).</string>
-    <string name="regla_ampliaciones">Дні понад 9 год</string>
+    <string name="regla_conduccion_diaria_exp">Не більше 9 год; до 10 год двічі на тиждень (ст. 6.1).</string>
+    <string name="regla_ampliaciones">Дні понад 9 год</string>
     <string name="regla_ampliaciones_exp">Не більше 2 на тиждень (ст. 6.1).</string>
     <string name="regla_conduccion_semanal">Керування за тиждень</string>
-    <string name="regla_conduccion_semanal_exp">Не більше 56 год (ст. 6.2).</string>
+    <string name="regla_conduccion_semanal_exp">Не більше 56 год (ст. 6.2).</string>
     <string name="regla_conduccion_bisemanal">Керування за 2 тижні</string>
-    <string name="regla_conduccion_bisemanal_exp">Цей і попередній тиждень разом — не більше 90 год (ст. 6.3).</string>
+    <string name="regla_conduccion_bisemanal_exp">Цей і попередній тиждень разом — не більше 90 год (ст. 6.3).</string>
     <string name="regla_pausa">Перерва</string>
-    <string name="regla_pausa_exp">Після 4 год 30 хв керування — 45 хв (або 15 + 30) (ст. 7).</string>
+    <string name="regla_pausa_exp">Після 4 год 30 хв керування — 45 хв (або 15 + 30) (ст. 7).</string>
     <string name="regla_descanso_diario">Щоденний відпочинок</string>
-    <string name="regla_descanso_diario_exp">Щонайменше 9 год протягом 24 год після попереднього відпочинку (ст. 8.2).</string>
+    <string name="regla_descanso_diario_exp">Щонайменше 9 год протягом 24 год після попереднього відпочинку (ст. 8.2).</string>
     <string name="regla_reducidos">Скорочені щоденні</string>
     <string name="regla_reducidos_exp">Не більше 3 між двома тижневими відпочинками (ст. 8.4).</string>
     <string name="regla_semanal">Тижневий відпочинок</string>
     <string name="regla_semanal_exp">За 2 тижні: 2 звичайних або 1 звичайний і 1 скорочений (ст. 8.6).</string>
     <string name="regla_seis_periodos">Строк тижневого</string>
-    <string name="regla_seis_periodos_exp">Починається не пізніше ніж через 6 × 24 год після попереднього (ст. 8.6).</string>
+    <string name="regla_seis_periodos_exp">Починається не пізніше ніж через 6 × 24 год після попереднього (ст. 8.6).</string>
     <string name="regla_fuera_de_casa">Скорочені поза домом</string>
     <string name="regla_fuera_de_casa_exp">2 скорочені поспіль — лише поза країною компанії та країною проживання, і 2 звичайних за 4 тижні (ст. 8.6).</string>
     <string name="regla_compensacion">Компенсація</string>
-    <string name="regla_compensacion_exp">Те, чого скороченому бракує до 45 год, — одним блоком до кінця 3-го наступного тижня (ст. 8.6b).</string>
+    <string name="regla_compensacion_exp">Те, чого скороченому бракує до 45 год, — одним блоком до кінця 3-го наступного тижня (ст. 8.6b).</string>
     <string name="regla_compensacion_antes">Компенсація після 2 скорочених</string>
     <string name="regla_compensacion_antes_exp">Наступному тижневому має передувати компенсація обох (ст. 8.6b).</string>
     <string name="motivo_sin_conduccion">В якомусь робочому дні не записано керування з тахографа.</string>
@@ -381,17 +381,229 @@
     <string name="inicio_descanso_previo_detalle">Час між робочими днями рахується як відпочинок автоматично: записувати його не треба.</string>
     <!-- Inicio como la app del conductor (MT-51) -->
     <string name="inicio_queda_titulo">Що залишилось</string>
-    <string name="contador_semana">Керування за тиждень (макс. 56 год)</string>
-    <string name="contador_bisemana">Керування за 2 тижні (макс. 90 год)</string>
-    <string name="contador_ampliaciones">Дні понад 9 год цього тижня</string>
+    <string name="contador_semana">Керування за тиждень (макс. 56 год)</string>
+    <string name="contador_bisemana">Керування за 2 тижні (макс. 90 год)</string>
+    <string name="contador_ampliaciones">Дні понад 9 год цього тижня</string>
     <string name="contador_reducidos">Скорочені щоденні після останнього тижневого</string>
     <string name="contador_restan">Залишилось %1$s</string>
     <string name="contador_pasado">Перевищено на %1$s</string>
     <string name="contador_semanal">Тижневий відпочинок: почати не пізніше</string>
-    <string name="aviso_jornada_13h">Понад 13 год від початку робочого дня: сьогоднішній відпочинок може бути лише скороченим (9 год).</string>
-    <string name="aviso_jornada_15h">Понад 15 год від початку робочого дня: уже не вміщується навіть щоденний відпочинок 9 год.</string>
+    <string name="aviso_jornada_13h">Понад 13 год від початку робочого дня: сьогоднішній відпочинок може бути лише скороченим (9 год).</string>
+    <string name="aviso_jornada_15h">Понад 15 год від початку робочого дня: уже не вміщується навіть щоденний відпочинок 9 год.</string>
     <string name="aviso_semanal_pronto">Тижневий відпочинок має початися до %1$s.</string>
     <string name="aviso_semanal_vencido">Термін тижневого відпочинку минув %1$s.</string>
-    <string name="contador_nota_hoy">Без урахування сьогоднішнього керування: запишіть його, коли завершите робочий день.</string>
+    <string name="contador_nota_hoy">Без урахування сьогоднішнього керування: запишіть його кнопкою «Записати керування зараз» або коли завершите робочий день.</string>
     <string name="contador_nota_falta">Не записано керування за якийсь день: може бути більше.</string>
+    <!-- MT-53: conducción durante la jornada y antes de medianoche del domingo -->
+    <string name="accion_apuntar_conduccion">Записати керування зараз</string>
+    <string name="apuntar_conduccion_ayuda">Без завершення робочого дня: так «Що залишилось» його враховує.</string>
+    <string name="conduccion_apuntada_a_las">Записано о %1$s. Коли завершите, вкажіть те, що показує тахограф.</string>
+    <string name="contador_nota_apuntada">З керуванням, записаним о %1$s: те, що після цього, ще не враховано.</string>
+    <string name="campo_antes_medianoche">Керування до півночі (необовʼязково)</string>
+    <string name="antes_medianoche_ayuda">Робочий день переходить через північ (%1$s), коли змінюється тиждень. Якщо вказати, що показував тахограф о 24:00, керування точно розподілиться між двома тижнями.</string>
+    <string name="error_antes_medianoche_sin_total">Щоб розподілити керування між двома тижнями, вкажіть також загальне.</string>
+    <string name="error_antes_medianoche_no_cuadra">Керування до півночі не сходиться: воно не може бути більшим за загальне чи за години роботи з кожного боку від півночі.</string>
+    <!-- MT-52: añadir jornadas desde Inicio y viajes pasados -->
+    <string name="accion_anadir_jornada_pasada">Додати минулий робочий день</string>
+    <string name="accion_anadir_viaje_pasado">Додати минулий</string>
+    <string name="accion_anadir_viaje">Додати поїздку</string>
+    <string name="viaje_titulo_nuevo">Додати минулу поїздку</string>
+    <string name="viaje_pasado_ayuda">Для поїздок до початку користування програмою. Робочі дні без поїздки, які починаються між виїздом і поверненням, увійдуть у неї.</string>
+    <string name="error_viaje_solapa">Перетинається з іншою поїздкою: змініть дати.</string>
+    <!-- MT-54: pausa de 3 horas -->
+    <string name="accion_pausa_3_horas">Перерва 3 години</string>
+    <string name="pausa_3_horas_subtitulo">1-ша частина розділеного відпочинку 3 + 9</string>
+    <string name="pausa_3_horas_fin">Перерва закінчилась о</string>
+    <string name="pausa_3_horas_se_apunta">Буде записано відпочинок з %1$s до %2$s.</string>
+    <string name="accion_apuntar">Записати</string>
+    <!-- MT-55: comunidad autónoma en España -->
+    <string name="campo_region">Автономна спільнота (Іспанія)</string>
+    <string name="region_ninguna">Не вказано</string>
+    <!-- MT-56: detalles de su app -->
+    <string name="historial_cabecera_viaje">%1$s · %2$s → %3$s · %4$s км</string>
+    <string name="historial_viaje_en_curso">триває</string>
+    <string name="historial_fuera_de_viaje">Поза поїздкою</string>
+    <string name="aviso_semanal_muy_pronto">Лишилось менше 6 год: тижневий відпочинок має початися до %1$s.</string>
+    <string name="inicio_km_hoy">Сьогодні: %1$s км</string>
+    <string name="inicio_km_viaje">Поїздка: %1$s км</string>
+    <!-- MT-57: cuándo salir y despertador -->
+    <string name="formato_minutos">%1$d хв</string>
+    <string name="accion_quitar">Прибрати</string>
+    <string name="accion_apagar">Вимкнути</string>
+    <string name="accion_poner_despertador">⏰ Поставити</string>
+    <string name="accion_elegir_tono">Вибрати мелодію</string>
+    <string name="cuando_salir_titulo">Коли виїжджати</string>
+    <string name="cuando_salir_descanso">З відпочинком %1$d год</string>
+    <string name="cuando_salir_salida">Виїзд: %1$s</string>
+    <string name="cuando_salir_despertar">Підйом: %1$s</string>
+    <string name="cuando_salir_antelacion">Будити до виїзду за</string>
+    <string name="cuando_salir_otra">Інше…</string>
+    <string name="despertador_puesto">⏰ Будильник: %1$s</string>
+    <string name="despertador_sin_exactas">Без дозволу на точні будильники він може задзвонити на кілька хвилин пізніше.</string>
+    <string name="despertador_sin_pantalla_completa">Без дозволу на повноекранні сповіщення будильник дзвонить, але не з’являється поверх блокування.</string>
+    <string name="despertador_titulo">Час вставати</string>
+    <string name="despertador_texto">Натисніть «Вимкнути», щоб зупинити будильник.</string>
+    <string name="canal_despertador_nombre">Будильник</string>
+    <string name="ajustes_seccion_despertador">Будильник</string>
+    <string name="ajustes_despertador_ayuda">Той, що в «Коли виїжджати» на Головній. Дзвонить на гучності будильника, навіть якщо телефон у беззвучному режимі, доки його не вимкнете.</string>
+    <string name="despertador_tono_actual">Мелодія: %1$s</string>
+    <string name="despertador_tono_alarma">будильника телефону</string>
+    <!-- MT-58: salario -->
+    <string name="nav_salario">Зарплата</string>
+    <string name="salario_total">Разом за період</string>
+    <string name="salario_nomina">Ставка</string>
+    <string name="salario_dietas">Добові: %1$d дн. × %2$s</string>
+    <string name="salario_km">Кілометри: %1$s км × %2$s</string>
+    <string name="salario_gastos">Витрати з власної кишені</string>
+    <string name="salario_viajes">Поїздки, що враховуються</string>
+    <string name="salario_sin_viajes">У цьому періоді немає завершених поїздок.</string>
+    <string name="salario_regla_viajes">Враховуються поїздки, що почалися й завершилися в межах періоду; поїздка, що перетинає день початку, не враховується в жодному. Дні рахуються від дати виїзду до дати повернення включно.</string>
+    <string name="salario_viaje">%1$s → %2$s · %3$s км · %4$d дн.</string>
+    <string name="salario_fecha_gasto">Дата: %1$s</string>
+    <string name="salario_descripcion_gasto">На що (паркінг, їжа…)</string>
+    <string name="salario_importe">Сума, €</string>
+    <string name="salario_anadir_gasto">Додати витрату</string>
+    <string name="salario_como_cobras">Як вам платять</string>
+    <string name="salario_modo_km">За км</string>
+    <string name="salario_modo_dieta">Добові</string>
+    <string name="salario_modo_dieta_km">Добові + км</string>
+    <string name="salario_dia_inicio">День початку періоду (1–28)</string>
+    <string name="salario_campo_nomina">Ставка (база), €</string>
+    <string name="salario_campo_por_dia">Добові, € за день</string>
+    <string name="salario_campo_por_km">€ за км</string>
+    <!-- MT-60: detalles de su app b30 -->
+    <string name="cuando_salir_descanso_real">Відпочинок %1$s</string>
+    <string name="cuando_salir_toca_salida">Натисніть час виїзду, щоб змінити його; ↺ повертає розрахований.</string>
+    <string name="accion_hora_propia">⏰ Будильник на свій час</string>
+    <!-- MT-59: ajuste de semanas -->
+    <string name="ajustes_seccion_ajuste_semanas">Поправка тижнів</string>
+    <string name="ajuste_semana_de">Тиждень з %1$s (перший із робочими днями)</string>
+    <string name="ajuste_que_es">Що таке поправка тижнів?</string>
+    <string name="ajuste_ayuda">Заповнюється лише один раз, перед першим виїздом, якщо починаєте користуватися програмою посеред тижня: те, що вже було до цього. Потім не потрібно, бо те, що записуєте в програмі, вона рахує сама: не дублюйте. З цим правила перестають показувати «Не перевірено» на початку.</string>
+    <string name="ajuste_conduccion_semana">Керування за той тиждень до програми</string>
+    <string name="ajuste_conduccion_anterior">Керування за попередній тиждень</string>
+    <string name="ajuste_ampliaciones">Подовжень до 10 год уже використано того тижня</string>
+    <string name="ajuste_reducidos">Скорочених добових відпочинків від останнього тижневого</string>
+    <string name="ajuste_apuntar_semanal">Записати останній тижневий відпочинок</string>
+    <string name="ajuste_guardar">Зберегти поправку</string>
+    <string name="ajuste_guardar_cambios">Зберегти зміни поправки</string>
+    <string name="ajuste_quitar">Прибрати поправку</string>
+    <string name="ajuste_de_otra_semana">Збережена поправка — за тиждень з %1$s, але тепер перший тиждень з робочими днями інший: перевірте й збережіть знову.</string>
+    <string name="error_mas_de_56_horas">Не більше 56 год на тиждень</string>
+    <!-- MT-61: copias de seguridad automáticas -->
+    <string name="copia_texto_copiar">Скопіювати копію як текст</string>
+    <string name="copia_texto_restaurar">Відновити зі скопійованого тексту</string>
+    <string name="copia_texto_copiado">Копію поміщено в буфер обміну: вставте її в Telegram, нотатки чи лист.</string>
+    <string name="copia_auto_titulo">Автоматична копія</string>
+    <string name="copia_auto_apagada">Вимкнено. Виберіть папку (Документи або ту, що синхронізується з вашою хмарою), і програма зберігатиме там копію щодня при виході. Зберігаються копії за останні 14 днів.</string>
+    <string name="copia_auto_elegir_carpeta">Вибрати папку для автоматичної копії</string>
+    <string name="copia_auto_carpeta">Папка: %1$s</string>
+    <string name="copia_auto_ultima">Остання автоматична копія: %1$s,</string>
+    <string name="copia_auto_ultima_ninguna">Остання автоматична копія: ще жодної.</string>
+    <string name="copia_auto_frenada">Автоматичну копію зупинено: зараз робочих днів набагато менше, ніж в останній копії, і так добра копія не перезапишеться. Якщо ви втратили дані, відновіть копію. Якщо ви їх видалили самі, скопіюйте все одно.</string>
+    <string name="copia_auto_copiar_igualmente">Скопіювати все одно</string>
+    <string name="copia_auto_copiar_ahora">Скопіювати зараз</string>
+    <string name="copia_auto_restaurar">Відновити автоматичну копію</string>
+    <string name="copia_auto_cambiar_carpeta">Змінити папку</string>
+    <string name="copia_auto_apagar">Вимкнути автоматичну копію</string>
+    <string name="copia_auto_hecha">Копію збережено в папці.</string>
+    <string name="copia_auto_sin_acceso">Не вдалося записати в папку. Виберіть її ще раз.</string>
+    <string name="copia_auto_sin_jornadas">Ще немає робочих днів для копіювання.</string>
+    <string name="copia_auto_ninguna_en_carpeta">У папці немає жодної автоматичної копії.</string>
+    <string name="copia_auto_rota">не читається</string>
+    <string name="inicio_falta_copia">Ви не робили резервну копію понад 30 днів. Зробіть її або ввімкніть автоматичну копію.</string>
+    <string name="inicio_copia_frenada">Автоматичну копію зупинено: робочих днів набагато менше, ніж в останній копії. Якщо ви втратили дані, відновіть копію.</string>
+    <plurals name="copia_auto_jornadas">
+        <item quantity="one">%1$d робочий день</item>
+        <item quantity="few">%1$d робочі дні</item>
+        <item quantity="many">%1$d робочих днів</item>
+        <item quantity="other">%1$d робочого дня</item>
+    </plurals>
+    <!-- MT-33: exportar -->
+    <string name="accion_cerrar">Закрити</string>
+    <string name="exportar">Експорт</string>
+    <string name="exportar_mes">Місяць</string>
+    <string name="exportar_viaje">Поїздка</string>
+    <string name="exportar_fechas">Дати</string>
+    <string name="exportar_elegir_viaje">Вибрати поїздку</string>
+    <string name="exportar_desde">З: %1$s</string>
+    <string name="exportar_hasta">По: %1$s</string>
+    <string name="exportar_csv">Поділитися CSV (Excel)</string>
+    <string name="exportar_csv_ayuda">Три файли: робочі дні, поїздки й відпочинки. Відкриваються в Excel або Google Sheets.</string>
+    <string name="exportar_sin_viajes">Ще немає жодної поїздки.</string>
+    <string name="pdf_viaje">Поїздка: %1$s</string>
+    <string name="csv_fecha">Дата</string>
+    <string name="csv_hora_inicio">Час початку</string>
+    <string name="csv_fecha_fin">Дата кінця</string>
+    <string name="csv_hora_fin">Час кінця</string>
+    <string name="csv_duracion_h">Тривалість (год)</string>
+    <string name="csv_km_inicio">Км на початку</string>
+    <string name="csv_km_fin">Км у кінці</string>
+    <string name="csv_km">Км</string>
+    <string name="csv_conduccion_h">Керування (год)</string>
+    <string name="csv_lugar_inicio">Країна початку</string>
+    <string name="csv_ciudad_inicio">Місто початку</string>
+    <string name="csv_lugar_fin">Країна кінця</string>
+    <string name="csv_ciudad_fin">Місто кінця</string>
+    <string name="csv_viaje">Поїздка</string>
+    <string name="csv_observaciones">Примітки</string>
+    <string name="csv_tipo">Тип</string>
+    <string name="csv_deuda_h">Бракує до 45 год (год)</string>
+    <string name="csv_pais">Країна</string>
+    <string name="csv_nombre">Поїздка</string>
+    <string name="csv_jornadas">Робочі дні</string>
+    <string name="csv_paises">Країни</string>
+    <!-- MT-33B: reglas en el PDF -->
+    <string name="pdf_reglas">Правила Регламенту (ЄС) 561/2006</string>
+    <string name="pdf_reglas_semana">Тиждень з %1$s по %2$s · керування %3$s</string>
+    <string name="pdf_jornadas_cumplen">Дотримано: %1$d</string>
+    <string name="pdf_jornadas_se_pasan">Перевищено: %1$s</string>
+    <string name="pdf_jornadas_sin_comprobar">Не перевірено: %1$d</string>
+    <!-- MT-34: idioma -->
+    <string name="ajustes_seccion_idioma">Мова програми</string>
+    <string name="idioma_movil">Як у телефоні</string>
+    <!-- MT-62: Inicio -->
+    <string name="contador_semanal_en_curso">Тижневий відпочинок: триває з</string>
+    <string name="semanal_en_curso_normal">Ви вже маєте 45 год звичайного тижневого. Наступний — не пізніше ніж через 6 днів після закінчення цього.</string>
+    <string name="semanal_en_curso_reducido">Якщо виїдете раніше ніж через 45 год, це буде скорочений тижневий і його треба буде компенсувати. Наступний — не пізніше ніж через 6 днів після закінчення цього.</string>
+    <string name="cuando_salir_no_cumple">Не відповідає: щоденний відпочинок — мінімум 9 год.</string>
+    <string name="cuando_salir_corto_titulo">Цей виїзд не відповідає правилам</string>
+    <string name="cuando_salir_corto_texto">З цим часом ви відпочиваєте %1$s, а щоденний відпочинок має бути щонайменше 9 год. Все одно поставити будильник?</string>
+    <string name="cuando_salir_corto_poner">Все одно поставити</string>
+    <string name="cuando_salir_ya_puedes">Ви вже відпочили %1$s: можна виїжджати будь-коли.</string>
+    <string name="mas_datos">Більше даних (місто, регіон, примітки) ▾</string>
+    <string name="mas_datos_ocultar">Менше даних ▴</string>
+    <string name="inicio_jornada_iniciada">Робочий день почато о %1$s</string>
+    <string name="inicio_jornada_guardada">Робочий день збережено</string>
+    <string name="inicio_jornada_guardada_km">Робочий день збережено: %1$s км</string>
+    <string name="pausa_empezo_antes">Почалася раніше? Якщо забули натиснути, коли зупинилися:</string>
+    <string name="pausa_hace_min">%1$d хв тому</string>
+    <string name="pausa_corta_titulo">Скасувати перерву?</string>
+    <string name="pausa_corta_texto">Вона тривала менше хвилини: мабуть, ви натиснули випадково.</string>
+    <string name="pausa_corta_descartar">Скасувати</string>
+    <string name="pausa_corta_guardar">Зберегти</string>
+    <string name="informe_valor_minimo">%1$s (мінімум %2$s)</string>
+    <string name="informe_valor_pausa">Керування: %1$s (перерва після %2$s)</string>
+    <string name="motivo_pausa_sin_tramos">Після 4 год 30 хв керування потрібна перерва 45 хв (або 15 + 30 хв). Застосунок знає лише загальний час, а не коли ви керували: перевірте в тахографі, що перерва була вчасно.</string>
+    <string name="salario_sin_configurar">Ви ще не вказали зарплату й добові: тому все дорівнює 0 €.</string>
+    <string name="salario_ir_como_cobras">Вказати в «Як вам платять» ↓</string>
+    <string name="salario_gasto_borrado">Витрату видалено: %1$s</string>
+    <string name="accion_deshacer">Повернути</string>
+    <string name="bienvenida_paso">Крок %1$d з %2$d</string>
+    <string name="bienvenida_titulo">Ласкаво просимо до Mi Tacógrafo</string>
+    <string name="bienvenida_que_es">Ваш записник робочих днів у телефоні: записуйте початок і кінець, км і керування з тахографа, а застосунок попередить, перш ніж ви перевищите ліміт, і підкаже, коли можна виїжджати.</string>
+    <string name="aviso_legal_titulo">Правове застереження</string>
+    <string name="aviso_privacidad">Ваші дані залишаються на цьому телефоні: застосунок не має доступу до інтернету, облікових записів чи реклами. Вони виходять лише в копіях і звітах, які ви самі зробите.</string>
+    <string name="bienvenida_entendido">Зрозуміло</string>
+    <string name="bienvenida_siguiente">Далі</string>
+    <string name="bienvenida_atras">Назад</string>
+    <string name="bienvenida_luego">Не зараз</string>
+    <string name="bienvenida_empezar">Почати</string>
+    <string name="bienvenida_permisos_titulo">Щоб сповіщення приходили</string>
+    <string name="bienvenida_permisos_texto">Застосунок попереджає вас перед лімітом робочого дня і працює як будильник. Для цього Android має дозволити йому надсилати сповіщення і ставити будильники на точний час. Натисніть «Увімкнути» там, де чогось бракує.</string>
+    <string name="bienvenida_paises_titulo">Ваші країни</string>
+    <string name="bienvenida_despues">Усе це можна змінити пізніше в Налаштуваннях.</string>
+    <string name="ajustes_version">Версія %1$s</string>
+    <string name="cuando_salir_cambiar_salida">змінити час виїзду</string>
+    <string name="cuando_salir_volver_calculada">Повернути розрахований час</string>
 </resources>

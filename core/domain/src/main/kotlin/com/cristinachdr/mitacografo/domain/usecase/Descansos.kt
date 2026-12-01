@@ -13,6 +13,7 @@ import com.cristinachdr.mitacografo.domain.port.JornadaRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import java.time.Clock
+import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import javax.inject.Inject
@@ -125,6 +126,42 @@ class TerminarPausa
         }
     }
 
+/**
+ * Caso de uso: «Pausa de 3 horas» (MT-54), para el descanso fraccionado 3 + 9.
+ *
+ * El conductor dice cuándo terminó y la app apunta un descanso de las 3 h anteriores. Al ser un descanso
+ * (no una pausa) de 3 h, el clasificador lo toma como 1.ª parte del fraccionado. El país es el de la jornada
+ * en curso o, si no hay, el del final de la última.
+ */
+class ApuntarPausaTresHoras
+    @Inject
+    constructor(
+        private val jornadas: JornadaRepository,
+        private val guardarDescanso: GuardarDescanso,
+    ) {
+        /** @return el id del descanso apuntado. */
+        suspend operator fun invoke(
+            fin: Instant,
+            zona: ZoneId,
+        ): ResultadoDescanso<Long> {
+            val pais = jornadas.obtenerAbierta()?.paisInicio ?: jornadas.obtenerUltimaFinalizada()?.paisFin
+            val descanso =
+                Descanso(
+                    inicio = fin.minus(DURACION),
+                    zonaInicio = zona,
+                    fin = fin,
+                    zonaFin = zona,
+                    tipo = TipoDescanso.DESCANSO,
+                    pais = pais,
+                )
+            return guardarDescanso(descanso)
+        }
+
+        companion object {
+            val DURACION: Duration = Duration.ofHours(3)
+        }
+    }
+
 /** Lo que propone la pantalla de Iniciar jornada: un descanso desde que terminó la jornada anterior. */
 data class PropuestaDescanso(
     val desde: Instant,
@@ -152,5 +189,39 @@ class ProponerDescansoPrevio
                 descansos.obtenerTodos().any { it.tipo == TipoDescanso.DESCANSO && (it.fin ?: Instant.MAX) > fin }
             if (yaApuntado) return null
             return PropuestaDescanso(desde = fin, zona = ultima.zonaFin ?: ultima.zonaInicio, pais = ultima.paisFin)
+        }
+    }
+
+/**
+ * Caso de uso: la pausa en curso empezó antes (MT-62). Si se le olvidó pulsar «Iniciar pausa» al aparcar, dice que
+ * empezó hace [minutos] y la pausa se mueve a esa hora (nunca antes del inicio de la jornada ni encima de otro
+ * descanso).
+ */
+class AdelantarPausa
+    @Inject
+    constructor(
+        private val descansos: DescansoRepository,
+        private val jornadas: JornadaRepository,
+        private val guardarDescanso: GuardarDescanso,
+        private val clock: Clock,
+    ) {
+        suspend operator fun invoke(minutos: Long): ResultadoDescanso<Long> {
+            val pausa =
+                descansos.obtenerEnCurso() ?: return ResultadoDescanso.Invalido(ErrorDescanso.SIN_PAUSA_EN_CURSO)
+            val jornada = jornadas.obtenerAbierta()
+            val deseado = clock.instant().minus(java.time.Duration.ofMinutes(minutos))
+            val inicio = jornada?.inicio?.let { maxOf(it, deseado) } ?: deseado
+            return guardarDescanso(pausa.copy(inicio = inicio))
+        }
+    }
+
+/** Caso de uso: quitar la pausa en curso (pulsada por error, MT-62). */
+class DescartarPausa
+    @Inject
+    constructor(
+        private val descansos: DescansoRepository,
+    ) {
+        suspend operator fun invoke() {
+            descansos.obtenerEnCurso()?.let { descansos.borrar(it.id) }
         }
     }

@@ -41,6 +41,7 @@ fun completarDescansos(
                     zonaFin = siguiente.zonaInicio,
                     tipo = TipoDescanso.DESCANSO,
                     pais = anterior.paisFin ?: siguiente.paisInicio,
+                    region = if (anterior.paisFin != null) anterior.regionFin else siguiente.regionInicio,
                 )
             }
     return (descansos + calculados).sortedBy { it.inicio }
@@ -84,3 +85,51 @@ fun descansoAntesDeCadaJornada(
 
 /** Desde cuándo descansa, si no hay jornada en curso: el fin de la última. `null` si sigue trabajando o no hay ninguna. */
 fun descansoActual(jornadas: List<Jornada>): Instant? = jornadas.maxByOrNull { it.inicio }?.fin
+
+/** El id del descanso que lleva ahora mismo (ver [descansoSemanalEnCurso]). */
+const val ID_DESCANSO_EN_CURSO = Long.MIN_VALUE
+
+/** Lo mínimo de un semanal (reducido): desde aquí, lo que lleva descansando ya es un semanal. */
+private val SEMANAL_MINIMO: Duration = Duration.ofHours(24)
+
+/**
+ * El descanso que lleva ahora mismo, si ya es un semanal (MT-62): sin jornada en curso, desde el fin de la última
+ * hasta [ahora], si pasa de 24 h y no hay otro descanso apuntado en ese hueco.
+ *
+ * Sin esto, mientras descansa en casa la app no veía ningún semanal (el descanso aún no ha terminado) y decía que el
+ * plazo del semanal ya había pasado. Se cuenta como si acabara [ahora]: en cuanto empiece la jornada siguiente,
+ * será el descanso calculado entre las dos.
+ */
+fun descansoSemanalEnCurso(
+    jornadas: List<Jornada>,
+    descansos: List<Descanso>,
+    ahora: Instant,
+): Descanso? {
+    if (jornadas.any { it.abierta }) return null
+    val ultima = jornadas.filter { it.fin != null }.maxByOrNull { it.inicio } ?: return null
+    val desde = ultima.fin ?: return null
+    if (Duration.between(desde, ahora) < SEMANAL_MINIMO) return null
+    val hayApuntado = descansos.any { it.tipo == TipoDescanso.DESCANSO && (it.fin ?: ahora) > desde }
+    if (hayApuntado) return null
+    val zona = ultima.zonaFin ?: ultima.zonaInicio
+    return Descanso(
+        id = ID_DESCANSO_EN_CURSO,
+        inicio = desde,
+        zonaInicio = zona,
+        fin = ahora,
+        zonaFin = zona,
+        tipo = TipoDescanso.DESCANSO,
+        pais = ultima.paisFin,
+        region = ultima.regionFin,
+    )
+}
+
+/** [descansos] más el semanal que lleva ahora mismo, si lo es (ver [descansoSemanalEnCurso]). */
+fun conSemanalEnCurso(
+    jornadas: List<Jornada>,
+    descansos: List<Descanso>,
+    ahora: Instant,
+): List<Descanso> =
+    descansoSemanalEnCurso(jornadas, descansos, ahora)
+        ?.let { (descansos + it).sortedBy { d -> d.inicio } }
+        ?: descansos

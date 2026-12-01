@@ -9,7 +9,7 @@
 
 | 📥 Backlog | 📋 Por hacer | 🔨 En curso | 👀 Revisión | ✅ Hecho |
 |---|---|---|---|---|
-| E5 – E7 | MT-33, MT-33B, MT-50 | — | MT-49 | MT-01 … MT-18, MT-20, MT-22, MT-24, MT-27 … MT-30, MT-32, MT-41 … MT-48, MT-51 · MT-33B sin reglas · **v0.3.0 publicada** |
+| E5 – E9 | MT-39 | MT-40, hecha en `feature/MT-40-readme` (falta el CV y LinkedIn) | — | MT-01 … MT-18, MT-20, MT-22, MT-24, MT-27 … MT-30, MT-32, MT-33, MT-33B, MT-34 (falta la revisión del ucraniano por el conductor), MT-36, MT-38 (falta el APK en un móvil limpio), MT-41 … MT-63 (MT-50 dentro de MT-53) · **v0.4.0 publicada** |
 
 **Límite WIP:** 1 tarjeta en curso y 1 en revisión.
 **Definición de Hecho (DoD):** compila · tests en verde · ktlint y Android Lint sin errores · textos en `strings.xml` (ES y UK) · probado en el móvil o el emulador · PR fusionado en `develop`.
@@ -239,11 +239,7 @@ Leyenda de tamaño: **S** ≤ 1 h · **M** 1–3 h · **L** 3–5 h · **XL** > 
 - [x] Si los dos reducidos no fueron fuera de casa, lo dice en rojo (`Detalle.reducidosEnCasa`).
 - [x] Textos en español y ucraniano, y tests (T17 y T17b comprueban el detalle). Probado en el emulador API 33 con dos reducidos seguidos en España.
 
-### MT-50 · Conducción antes de medianoche del domingo · M · deps: MT-30 · *(idea de la libreta del conductor)*
-- [ ] El 04/10 trabajó la noche del domingo al lunes y repartió a mano la conducción entre las dos semanas. La app solo tiene el total, así que la conducción de esas semanas sale como un intervalo y a veces «No verificado» (`JORNADA_CRUZA_SEMANA`).
-- [ ] Si una jornada cruza la medianoche del domingo, un campo opcional «Conducción antes de medianoche» al finalizarla y al corregirla o añadirla.
-- [ ] Con el dato, el reparto por semanas es exacto (T20). Migración de la base de datos (columna nueva, opcional) y copia de seguridad que siga leyendo las antiguas.
-- [ ] Textos en español y ucraniano, y tests.
+### MT-50 · Conducción antes de medianoche del domingo → **se hace dentro de MT-53** (E8)
 
 ### MT-18 · Viajes · L · (antes MT-18 y MT-19)
 - [x] `Viaje` (nombre, inicio y fin con zona, observaciones), puerto `ViajeRepository`, entidad, DAO y adaptador de Room.
@@ -328,6 +324,8 @@ Leyenda de tamaño: **S** ≤ 1 h · **M** 1–3 h · **L** 3–5 h · **XL** > 
 
 > 🏁 **Release v0.3.0** ✅ (13 nov 2026): motor del Reglamento 561/2006 con «No verificado», chips en Historial e Inicio, informe de la semana, descanso entre jornadas calculado solo, Historial por semanas y añadir jornadas pasadas. Probada actualizando en un emulador API 33 desde la v0.2.0 de la Release (las dos firmadas con la misma clave): sin cambios de base de datos, siguen las 10 jornadas y la jornada en curso.
 
+> 🏁 **Release v0.4.0** ✅ (22 nov 2026): pestañas como la app del conductor (Inicio · Viajes · Descanso · Historial), Inicio con avisos, iniciar y finalizar en la misma pantalla y «Lo que te queda»; descansos entre jornadas en la pestaña Descanso; totales en Historial; texto claro en «Descanso semanal» del informe (MT-49). Probada actualizando en un emulador API 33 desde la v0.3.0 de la Release (las dos firmadas con la misma clave): sin cambios de base de datos, siguen las 15 jornadas y la jornada en curso.
+
 ---
 
 ## E5 · Resumen, estadísticas y exportación (CSV + PDF) → **v1.0**
@@ -339,62 +337,233 @@ Leyenda de tamaño: **S** ≤ 1 h · **M** 1–3 h · **L** 3–5 h · **XL** > 
 - [x] Dominio puro `resumirPeriodo` (TDD, test T25): solo cuenta lo que empieza en el periodo, en la zona de referencia si hay.
 - [ ] Fecha límite de las deudas y km por viaje: con el motor de reglas (E4) y con Viajes (E2).
 
-### MT-33 · Exportar CSV · M
-- [ ] `jornadas.csv`, `viajes.csv` y `descansos.csv` (UTF-8 BOM, `;`, coma decimal). Compartir con `Intent.ACTION_SEND`.
-- [ ] Test del formato (que se abra bien en Excel).
+### MT-33 · Exportar: CSV, periodo y botón «Exportar» · L · deps: MT-52 · (con parte de la antigua MT-33B)
+> Va después de E8: nadie la ha pedido aún y, con MT-52, el PDF y el CSV de un viaje ya incluyen los viajes de antes de usar la app.
+- [x] `jornadas.csv`, `viajes.csv` y `descansos.csv` (UTF-8 BOM, `;`, coma decimal). Compartir con `Intent.ACTION_SEND_MULTIPLE`.
+- [x] Test del formato (que se abra bien en Excel).
+- [x] Selección de periodo, la misma para CSV y PDF: semana, bisemana, mes, viaje o fechas libres.
+- [x] Botón «Exportar → CSV / PDF» en Resumen y en el detalle de un viaje (el PDF de un viaje que faltaba en MT-18).
+- **Criterio:** el conductor genera el PDF de un viaje y lo envía por WhatsApp en ≤ 4 toques.
+- Hecho así: botón «Exportar» en Resumen (con la semana o bisemana que se ve) y en el detalle de un viaje (con ese viaje). El diálogo deja cambiar el periodo (Semana, 2 semanas, Mes, Viaje o Fechas, con flechas o calendario) y da «Compartir PDF», «Guardar PDF» y «Compartir CSV (Excel)», que manda los tres CSV juntos (`ACTION_SEND_MULTIPLE`). En Historial, «Resumen y PDF» pasa a «Resumen y exportar».
+- El periodo de un viaje va del día de su primera jornada al de la última, con solo sus jornadas y los descansos entre ellas; el PDF lleva el nombre del viaje. Los CSV llevan los títulos en el idioma de la app, fechas «dd/MM/aaaa», horas «HH:mm» en la zona de cada registro, horas en decimal («9,50») y el país con su comunidad («ES (NA)»).
+- Criterio cumplido: desde el viaje, «Exportar» → «Compartir PDF» → WhatsApp → el chat (4 toques).
+- Probado en el emulador con la copia real del conductor: el PDF de su viaje del 13 nov (7 jornadas, 4.707 km, 6 descansos), sus tres CSV (BOM, `;`, coma decimal) y el PDF de fechas libres del 13 al 30 nov (la semana del 16 sale con sus 49 h 26). WhatsApp no está en el emulador: se probó el menú de compartir con Drive y Gmail.
 
-### MT-33B · Exportar PDF · XL · deps: MT-30 · (antes MT-33B y MT-33C)
+### MT-33B · Informe de reglas en el PDF · L · deps: MT-30, MT-33
 > **Primera parte hecha sin reglas** (con MT-32): «Compartir PDF» y «Guardar PDF» en Resumen. Cabecera, resumen, tablas de jornadas y descansos con su clase, cabecera repetida al cambiar de página, «Página X de Y» y aviso legal. Probado en API 33 en español y ucraniano (el cirílico sale bien).
 > - `Informe` (dominio) + `GeneradorPdf` (puerto en `app`, porque los textos traducidos están en `app`) con `PdfDocument`. Se comparte con `FileProvider` (`cache/informes/`) y se guarda con `CreateDocument`.
-> - Falta: informe de reglas por semana, rango mes / viaje / fechas libres, y el test instrumentado T26.
-- [ ] Puerto `ReportRenderer` e `InformeModel` puro: cabecera, resumen, tablas de jornadas y descansos, informe de reglas por semana y deudas. Test T25.
-- [ ] Selección de rango: semana, bisemana, mes, viaje o fechas libres.
-- [ ] `PdfReportRenderer` con `PdfDocument`: A4, tablas con paginación y cabecera repetida, «Página X de Y», pie con el aviso legal, y comprobar que el ucraniano (cirílico) se ve bien.
-- [ ] Guardar (`CreateDocument`) o compartir (`FileProvider` + `ACTION_SEND`).
-- [ ] Botón «Exportar → CSV / PDF» en Resumen y en el detalle de un viaje.
-- [ ] Test instrumentado T26 (`PdfRenderer` cuenta las páginas).
-- **Criterio:** el conductor genera el PDF de un viaje y lo envía por WhatsApp en ≤ 4 toques.
+> - El periodo y el botón «Exportar» pasan a MT-33.
+- [x] `InformeModel` puro con el informe de reglas por semana y las deudas. Test T25.
+- [x] El PDF lo pinta: una tabla por semana con cada regla y su estado.
+- [x] Test instrumentado T26 (`PdfRenderer` cuenta las páginas).
+- Hecho así: `reglasDelPeriodo` (dominio, puro) saca del informe del motor las semanas legales que toca el periodo (enteras, aunque el periodo empiece a mitad), con sus reglas de semana, las de cada jornada sumadas (solo las jornadas del periodo; en un viaje, las suyas) y las deudas de esas semanas. `PrepararInforme` lo pone en el `Informe`.
+- En el PDF, después de las tablas: «Reglas del Reglamento (CE) 561/2006», una tabla por semana («Semana del … al … · conducción …») con cada regla y su estado en color (Cumple, Excedido, No verificado); debajo de cada una, en pequeño, el valor y el motivo. Las de jornada dicen cuántas cumplen, qué días se pasan y cuántas no se pueden comprobar. Al final, «Descansos por compensar».
+- T25: `ReglasDelPeriodoTest`. T26: `PdfInformeTest` (instrumentado) cuenta las páginas con `PdfRenderer` (1 semana → 1 página; 2 meses → 4 o más). Se lanza con el emulador abierto instalando las dos APK y `am instrument` (con `connectedDebugAndroidTest` Gradle desinstala la app al acabar y se pierden los datos).
+- Probado en el emulador con la copia real del conductor: el PDF de su viaje del 13 nov (2 páginas, semanas del 9 y del 16 con sus reglas) y el de noviembre (4 páginas, con la deuda de 6 h 45 del semanal reducido del 7 nov compensada).
 
 ---
 
 ## E6 · Idiomas → **v1.0**
 
-### MT-34 · Idiomas · M · (antes MT-34 y MT-35)
-- [ ] `locales_config.xml`, `setApplicationLocales` y opción en Ajustes.
-- [ ] `values-uk/strings.xml` completo. **Revisión por el conductor**, que es hablante nativo.
-- [ ] Lint `MissingTranslation` como error en la CI.
+### MT-34 · Idiomas · M · (antes MT-34 y MT-35) · *(pedido por Cristina el 22 nov 2026)*
+- [x] En Ajustes, «Idioma de la app»: Español · Українська · Igual que el móvil. Se cambia al momento, sin tocar el idioma del móvil ni reiniciar la app, y se guarda aunque se cierre.
+  - `locales_config.xml` y `AppCompatDelegate.setApplicationLocales` (en Android 13 también sale en Ajustes del sistema → Apps → Idioma).
+  - Las fechas, los números y los países siguen el idioma elegido (ya usan `idiomaApp()`). El PDF, también.
+- [x] `values-uk/strings.xml` completo (las mismas claves que el español; lo comprueba la CI).
+- [ ] **Revisión por el conductor**, que es hablante nativo.
+- [x] Lint `MissingTranslation` como error en la CI.
+- Hecho así: sin AppCompat. `IdiomaApp`: en Android 13+ usa el `LocaleManager` del sistema (idioma por app, sale también en Ajustes del sistema); en Android 8 a 12 lo guarda en `SharedPreferences` y lo aplica en `attachBaseContext` de la app y de las pantallas, y al cambiarlo también al contexto de la app (notificaciones, PDF y CSV). La sección «Idioma de la app» va la primera de Ajustes y cada idioma está escrito en su idioma.
+- Probado en el emulador (Android 13): cambia al momento, se mantiene al cerrar la app y «Igual que el móvil» lo quita. **Sin probar en Android 8 a 12** (no hay imagen de esas versiones en el PC).
 
 ---
 
 ## E7 · Pulido y uso real → **v1.0**
 
 ### MT-36 · Primer arranque y accesibilidad · M · (antes MT-36 y MT-37)
-- [ ] Pantalla de bienvenida con el aviso legal y la petición de permisos (notificaciones y alarmas exactas).
-- [ ] Revisar tamaños táctiles, contraste y TalkBack. Probar con guantes y de noche con el tema oscuro.
+- [x] Pantalla de bienvenida con el aviso legal y la petición de permisos (notificaciones y alarmas exactas).
+- [x] Revisar tamaños táctiles, contraste y TalkBack. Probar con guantes y de noche con el tema oscuro.
+- Hecho así:
+  - Bienvenida en 3 pasos antes de la app: 1) qué es, el idioma y el aviso legal (§15) con la privacidad; 2) los permisos (la misma tarjeta de Ajustes, con «Ahora no»); 3) el país de la empresa y el de residencia. Se puede volver atrás y todo se cambia después en Ajustes.
+  - Sale solo en un móvil nuevo: `Ajustes.bienvenidaVista` (de este móvil, no va en la copia) y, si ya hay jornadas (quien actualiza desde una versión anterior), no sale aunque no se haya visto. La pantalla de carga sigue hasta saberlo, para que no parpadee.
+  - Ajustes termina con el aviso legal, la privacidad y la versión instalada.
+  - Accesibilidad: los tamaños ya se revisaron en MT-63; ahora ↺ y «Salida ✎» dicen a TalkBack lo que hacen, y los títulos de la bienvenida son encabezados. Los iconos sin descripción son decorativos (junto a un texto). Tema oscuro revisado en el emulador: se lee bien.
+  - Visto al probar: borrar los datos de la app (o desinstalarla) en Android 13 borra también las copias automáticas que la app guardó en Documentos. Las copias de «Guardar copia» que se comparten o se guardan en Descargas no se ven afectadas.
 
 ### MT-38 · Tests de UI y compatibilidad · L · (antes MT-38 y MT-38B)
-- [ ] Compose UI test: iniciar → finalizar jornada → aparece en el historial.
-- [ ] GitHub Actions con `android-emulator-runner`: tests instrumentados en la **API mínima** y en la **última**.
-- [ ] Prueba manual en horizontal y en tablet o plegable (emulador).
+- [x] Compose UI test: iniciar → finalizar jornada → aparece en el historial.
+- [x] GitHub Actions con `android-emulator-runner`: tests instrumentados en la **API mínima** y en la **última**.
+- [x] Prueba manual en horizontal y en tablet o plegable (emulador).
 - [ ] Instalar el APK de la Release en un móvil «limpio» (como el de un amigo) y revisar el primer arranque y los permisos.
+- Hecho así:
+  - T27 `JornadaCompletaTest`: pasa la bienvenida, inicia con 1.000 km, termina 9 h después con 1.500 km y 7 h 30 de conducción y la busca en el Historial. Con Hilt de pruebas (`HiltTestRunner`): la base de datos va en memoria y los ajustes a un archivo aparte (`AlmacenamientoModule`, que ahora es público en `core:data`, se cambia en los tests), y el reloj lo adelanta el test. En un emulador con datos de verdad no se toca nada: se instalan los dos APK y se lanza `adb shell am instrument -w com.cristinachdr.mitacografo.test/com.cristinachdr.mitacografo.HiltTestRunner` (no `connectedDebugAndroidTest`, que desinstala la app).
+  - CI: job «Tests en emulador» en API 26 y 36 (la última con imagen de emulador estable; el SDK de compilación es el 37), en paralelo con el de siempre.
+  - Horizontal: las pestañas pasan a una barra lateral cuando la pantalla mide menos de 480 dp de alto (abajo se comían casi media pantalla). Tablet: el contenido, como mucho de 720 dp de ancho y centrado. Probado en el emulador girándolo y con `wm size 2560x1600`.
+  - Falta: el APK de la Release en un móvil limpio (lo más parecido, la bienvenida desde cero en el emulador, se probó en MT-36).
 
 ### MT-39 · Feedback del conductor · M (continuo)
 - [ ] Tras 1–2 semanas de uso, recoger las quejas y mejoras como issues nuevas y priorizarlas.
 
 ### MT-40 · README y portfolio · M
-- [ ] README en inglés con capturas, diagrama hexagonal, decisiones (intervalos y «No verificado», sin INTERNET, Instant + ZoneId) y cómo compilar.
+- [x] README ~~en inglés~~ **en español** (decidido el 1 dic 2026: las ofertas de trabajo que mira Cristina están en español), con un resumen corto en inglés al final. Capturas, diagrama hexagonal, decisiones (intervalos y «No verificado», sin INTERNET, Instant + ZoneId) y cómo compilar.
 - [ ] Añadir el proyecto al CV y a LinkedIn.
+- Hecho así:
+  - Capturas en `docs/capturas/` con **datos inventados** (nunca los del conductor): un emulador aparte (`Capturas_MiTacografo`, API 36) con una copia de seguridad inventada de tres viajes por ES, FR, DE y BE, y la barra de estado en modo demo. Nueve capturas: Inicio, «Lo que te queda», el informe con «Cumple», «No verificado» e intervalos, Historial, Viajes, Descanso, Salario, tema oscuro y ucraniano.
+  - Diagrama de la arquitectura en Mermaid (GitHub lo dibuja solo), insignias de la CI y de la última release, y aviso de que `connectedDebugAndroidTest` borra los datos.
 
 > 🏁 **Release v1.0.0** — la libreta se jubila.
 
 ---
 
+## E8 · Lo que piden el conductor y Cristina (23 nov 2026) → **sin versión**
+
+Ordenadas por prioridad: primero lo pequeño que más nota en el día a día. Van **antes que MT-33 y MT-33B** (decidido el 23 nov 2026). Casi todo sale de su app de ejemplo (versión b20, y desde el 28 nov la **b30**: MT-60 y MT-61), que ha crecido: es lo que tiene y aquí falta. En su descripción dice que quiere pasar su lógica **al estilo de nuestra app** (la «0.1.0 de cabecera azul con el botón redondo»).
+
+### MT-52 · Añadir jornadas desde Inicio y viajes pasados desde Viajes · M · deps: MT-47, MT-51 · *(propuesta de Cristina)*
+- [x] Quitar el botón «Añadir jornada» de Historial (y el hueco que deja abajo) y ponerlo en **Inicio**, debajo de la jornada: «Añadir una jornada pasada». Abre la misma pantalla de ahora (`RutaJornada(0)`).
+- [x] En **Viajes**, botón «Añadir viaje pasado» junto a «Viajes anteriores». Ahora solo se puede iniciar uno nuevo; los viajes de antes de usar la app no se pueden pasar.
+  - Pantalla: la de editar viaje con `RutaViaje(0)`: nombre (propuesto «Viaje del …»), inicio, fin (obligatorio) y observaciones; sin la lista de jornadas ni «Borrar».
+  - Caso de uso `AnadirViaje`: errores nuevos `FALTA_EL_FIN` y `SOLAPA_CON_OTRO_VIAJE` (el en curso cuenta hasta ahora). Al guardarlo, las jornadas **sin viaje** que empiezan entre su inicio y su fin entran en él (como hace `AnadirJornada` al revés).
+  - Tests en `CasosDeUsoViajeTest`; textos ES y UK.
+- Al añadir un viaje pasado se propone de lunes a viernes de la semana anterior al viaje más antiguo (así no pisa a ninguno), y el nombre sigue a la fecha de inicio hasta que se escribe otro. Probado en el emulador con la copia real del conductor: el viaje del 2 al 10 nov recoge sus 8 jornadas sin viaje (4.498 km).
+
+### MT-53 · Conducción durante la jornada y antes de medianoche del domingo · M · deps: MT-51 · (con la antigua MT-50) · *(petición del conductor)*
+- [x] Con la jornada en curso, poder apuntar «Conducción de hoy hasta ahora» (lo que marca el tacógrafo). Así los contadores de «Lo que te queda» son exactos y no sale la nota «sin contar lo de hoy».
+- [x] Al finalizar, el campo sale relleno con lo último apuntado.
+- [x] *(antes MT-50, idea de la libreta)* El 04/10 trabajó la noche del domingo al lunes y repartió a mano la conducción entre las dos semanas. La app solo tiene el total, así que la conducción de esas semanas sale como un intervalo y a veces «No verificado» (`JORNADA_CRUZA_SEMANA`).
+  - Si una jornada cruza la medianoche del domingo, un campo opcional «Conducción antes de medianoche» al finalizarla y al corregirla o añadirla.
+  - Con el dato, el reparto por semanas es exacto (T20).
+- [x] Migración de la base de datos (columnas nuevas, opcionales) y copia de seguridad que siga leyendo las antiguas.
+- [x] Textos en español y ucraniano, y tests.
+- En Inicio, «Apuntar la conducción de ahora» debajo de las casillas de conducción de «Finalizar jornada»: guarda la conducción y la hora (`ApuntarConduccion`, `conduccionApuntadaEn`). El motor cuenta como poco esa y como mucho esa más lo pasado desde entonces; la nota de los contadores dice «Con la conducción apuntada a las …».
+- El campo de antes de medianoche sale al finalizar, al corregir y al añadir, solo si la jornada cruza el lunes a las 00:00 en la zona de referencia (`cruceDeSemana`). Si no cuadra con la total o con las horas a cada lado, error y no deja guardar; el motor, si aun así no cuadra, vuelve al intervalo.
+- Base de datos 2 → 3 (`AutoMigration`, dos columnas opcionales), probada en `MigracionesTest` y en el emulador API 33 instalando encima de develop con una jornada en curso. Copia de seguridad: dos campos opcionales, las antiguas se siguen leyendo.
+- En la app de ejemplo del conductor, el reparto («Conducción en el primer día natural») vale para cualquier medianoche; aquí solo hace falta la del domingo, porque la conducción diaria se cuenta por jornada.
+
+### MT-54 · Botón «Pausa de 3 horas» · S · deps: MT-22 · *(petición del conductor)*
+- [x] En la pestaña Descanso, un botón para el fraccionado 3 + 9: «La pausa terminó a las…» y la app apunta las 3 h anteriores. Más rápido que «Añadir» con inicio y fin.
+- Botón «Pausa de 3 horas» arriba de la lista; abre un diálogo con la hora de fin (propone la de ahora) y «Se apunta un descanso de 11:00 a 14:00». Caso de uso `ApuntarPausaTresHoras`: guarda un DESCANSO (no una pausa) de 3 h, que el clasificador ya toma como 1.ª parte del fraccionado; el país es el de la jornada en curso o el del final de la última. Si pisa otro descanso o termina en el futuro, lo dice y no se cierra.
+- Probado en el emulador con la copia real del conductor (23 nov, de 11:00 a 14:00: «1.ª parte de un fraccionado»).
+
+### MT-55 · Comunidad autónoma en España · S · deps: MT-41 · *(petición del conductor)*
+- [x] Si el país es España, elegir también la comunidad autónoma (las abreviaturas del tacógrafo: AN, AR, AST, C, CAN, CAT, CL, CM, CV, EXT, G, IB, LR, M, MU, NA, PV…), al iniciar y al finalizar. El tacógrafo se la pide al meter el país.
+- [x] Se rellena con la del final de la jornada anterior, como el país.
+- Códigos de la tabla oficial del JRC (Reglamento 1360/2002 y 2016/799, apéndice I): Canarias es **IC**, y en los tacógrafos inteligentes también Ceuta (CE) y Melilla (ME). La app HTML del conductor usa otros (CB, EX, GA, CN…), que no son los del tacógrafo.
+- `regionInicio` y `regionFin` en la jornada (base de datos 3 → 4, copia de seguridad con campos opcionales). Solo se guardan si el país es España y el código existe; al cambiar a otro país, se quita. También al corregir y al añadir jornadas, y en Historial y el PDF sale «ES (NA) → FR».
+- Probado en el emulador con la copia real del conductor. En ella apuntaba la comunidad en «Ciudad» (13 de 17 veces en España): en España, si la ciudad es solo un código del tacógrafo, pasa a la comunidad, en la migración 3 → 4 (`ComunidadDesdeCiudad`) y al restaurar copias antiguas (`conComunidadDeCiudad`).
+
+### MT-56 · Detalles de su app · S · *(petición del conductor)*
+- [x] Historial: las jornadas separadas por **cabeceras de viaje** («Viaje 3 nov → 9 nov · 2.560 km» / «Fuera de viaje»).
+- [x] Aviso del descanso semanal también **6 h antes** del plazo (ahora: 24 h antes y pasado el plazo).
+- [x] Km de hoy y del viaje en Inicio (pendiente de MT-51).
+- [x] Descanso semanal que cruza dos semanas: elegir a qué semana cuenta (art. 8.9). Revisar qué hace ahora el motor.
+  - Revisado: el motor ya aplica el art. 8.9 solo (D-2 en `ReglasDescansoSemanal`): cuenta en la semana en la que empieza y, si esa semana ya tiene uno, en la siguiente. Elegirlo a mano obligaría a guardar la elección de cada descanso, también de los calculados entre jornadas. **Decidido (24 nov 2026): se queda automático.**
+- Cabeceras: `SemanaJornadas.porViaje()` parte la semana en tramos de un mismo viaje; si ninguna jornada va en un viaje, no hay cabeceras. «Viaje del 13 nov 2026 · 13 nov 2026 → 19 nov 2026 · 4.707 km» / «Fuera de viaje».
+- Aviso del semanal en Inicio: a 24 h, a 6 h («Quedan menos de 6 h…») y pasado el plazo. Son avisos en la pantalla, no notificaciones.
+- En Inicio, debajo de la jornada: «Hoy: 530 km · Viaje: 1.940 km» (km de las jornadas terminadas que empezaron hoy y del viaje en curso).
+- Probado en el emulador con la copia real del conductor.
+
+### MT-57 · Cuándo salir y despertador · M · deps: MT-13 · *(petición del conductor)*
+- [x] Al finalizar la jornada, tarjeta en Inicio: con descanso de **9 h** → salida a las X y despertar a las Y; lo mismo con **11 h**.
+- [x] Cuánto antes despertar: 30 / 45 / 60 / 90 / 120 min o a elegir.
+- [x] Botón ⏰ para poner el despertador. **Suena de verdad con la app cerrada** (en la suya solo con la app abierta): alarma exacta y pantalla completa, como un despertador. Tono elegido del móvil.
+- Inicio, al terminar la jornada: tarjeta «Cuándo salir» con 9 h y 11 h (salida y despertar, en la hora del móvil) y «⏰ Poner». Se quita cuando ya han pasado las dos salidas. Antelación con chips (30/45/60/90/120 min) u «Otra…» (hasta 240 min). El despertador puesto sale como «⏰ Despertador: sáb 15:04 · Quitar», con aviso si faltan los permisos de alarmas exactas o de pantalla completa (Android 14+).
+- Dominio: `cuandoSalir()`, puerto `Despertador`, casos de uso `PonerDespertador`, `QuitarDespertador` y `ReprogramarDespertador` (al reiniciar el móvil). En Ajustes: antelación (va en la copia), tono y hora del despertador (son de cada móvil: no van en la copia y no se pisan al restaurar).
+- Android: `setAlarmClock` (sale el ⏰ en la barra) → `DespertadorReceiver` → `DespertadorService` (servicio en primer plano, `mediaPlayback`): tono elegido en bucle con el volumen de **alarma** y vibración, hasta «Apagar» o 10 min. Su notificación abre `AlarmaActivity` encima del bloqueo. Tono en Ajustes → «Despertador», con el selector de tonos de alarma de Android.
+- Probado en el emulador API 33 con la app en segundo plano y el móvil bloqueado: sonó a su hora exacta (15:04:03, volumen de alarma) y se paró con «Apagar».
+
+### MT-58 · Salario · L · *(petición del conductor)*
+- [x] Pestaña o pantalla «Salario». Periodo «del día N al N» (él elige el día de inicio, de 1 a 28) y flechas para ir al anterior y al siguiente.
+- [x] Modo de cobro: **por km**, **dieta por día** o **dieta + km**. Con: nómina base (€), € por km y € de dieta por día.
+- [x] Cuentan los viajes que **empiezan y terminan dentro** del periodo. Días = de la fecha de salida a la de vuelta, las dos incluidas. Km = suma de las jornadas del viaje.
+- [x] Gastos de su bolsillo (descripción, importe y fecha), que se suman. Total = nómina + dieta y/o km + gastos, con el desglose y la lista de viajes.
+- [x] Datos nuevos en la base de datos (migración) y en la copia de seguridad (que siga leyendo las antiguas).
+  - Un viaje que cruza el día de corte no cuenta en ningún periodo: así lo hace su app (lo confirma su descripción de la b20). Día de corte por defecto: el 20.
+- Pantalla «Salario», desde Viajes («€ Salario del periodo»): periodo con flechas (no pasa del de hoy), el total en grande con el desglose (nómina, dietas «7 días × 60 €», km «4.707 km × 0,045 €» y gastos), los viajes que cuentan, los gastos (con fecha, borrar y añadir) y «Cómo cobras» (modo, día de inicio, nómina y tarifas), que se guarda al escribir.
+- **El periodo va del día N al día anterior del mes siguiente** (del 20 al 19): en su app el día N entraba en dos periodos y un gasto de ese día contaba dos veces.
+- Dominio puro: `periodoSalario()` y `calcularSalario()` con `BigDecimal` (tarifas como 0,045 €/km sin errores de redondeo; importes a céntimos). Lo que cobra va en Ajustes (y en la copia); los gastos, en la tabla nueva `gasto` (base de datos 4 → 5) y en la copia. Las copias antiguas se siguen leyendo.
+- Probado en el emulador con la copia real del conductor: periodo del 20 oct al 19 nov, su viaje del 13 al 19 nov (7 días, 4.707 km), con 60 €/día y 0,045 €/km → 631,82 €.
+- *(29 nov 2026, pedido por Cristina, hecho en la rama de MT-33)* Salario pasa a ser una **pestaña** de la barra de abajo, entre Viajes y Descanso, como en la app del conductor (Зміна, Рейси, Зарплата, Відпочинок); se quita el botón de Viajes. Con cinco pestañas, la letra se encoge un poco si no cabe (en ucraniano, «Відпочинок»).
+
+### MT-60 · Detalles de su app b30 · S · deps: MT-57, MT-55 · *(de su app, b30, 28 nov 2026)*
+- [x] «Cuándo salir»: tocar la hora de salida de una opción para cambiarla a mano (p. ej. salir a las 05:00 en vez de a las 04:40); el despertador la sigue. Un ↺ vuelve a la calculada. Si con esa hora el descanso no llega a 9 h, en rojo.
+  - Solo vale para la última jornada terminada: al terminar otra, se vuelve a las calculadas (en su app, `dep` y `depFor`).
+- [x] «Hora propia» para el despertador: ponerlo a cualquier hora, sin salir de una de las dos opciones.
+- [x] Pestaña Descanso: en cada descanso entre jornadas, dónde fue, con la comunidad si es en España (en su app, «E-CAT»; aquí «ES (CAT)», como en Historial).
+- Lo demás nuevo de la b30 ya lo tiene esta app de otra forma: los tonos (aquí, los de alarma del móvil) y guardar el archivo de la copia (aquí, con el selector de Android).
+- Salida a mano: `SalidasManuales` en Ajustes (de este móvil, no va en la copia ni se pisa al restaurar), `cuandoSalir()` las usa solo para su jornada, `salidaALas()` coge la hora más próxima después del fin y `CambiarSalida` mueve el despertador si estaba puesto para esa opción. Con la salida cambiada, el título dice el descanso real («Descanso de 8 h 05 min»), en rojo si no llega a 9 h.
+- «⏰ Despertador a otra hora»: la próxima vez que el reloj marque esa hora (`proximaVezALas()`). El selector de hora ahora es un `DialogoHora` reutilizable.
+- Descansos calculados entre jornadas: llevan la comunidad de la jornada anterior (`Descanso.region`, no se guarda en la base de datos) y salen como «ES (CAT)».
+- Probado en el emulador: con la copia real del conductor salen «ES (NA)» y «ES (CV)» en Descanso; con una copia de prueba, la salida a las 22:00 da «Descanso de 8 h 05 min» en rojo, el despertar pasa a las 21:00 y ↺ vuelve a las 22:54.
+
+### MT-59 · Ajuste de semanas · M · deps: MT-30 · *(petición del conductor)*
+- [x] Para quien empieza a usar la app a mitad de semana: horas de conducción que ya llevaba esta semana y la anterior, ampliaciones a 10 h, reducidos y fin del último descanso semanal.
+- [x] Botón «?» que lo explica: se rellena una vez antes de la primera salida; luego solo lo que falte, porque lo de las jornadas ya lo cuenta la app.
+- [x] El motor de reglas lo usa como dato conocido (menos «No verificado» al empezar).
+- Ajustes → «Ajuste de semanas» (dentro de las reglas), con «ⓘ» que lo explica: la semana (la primera con jornadas), la conducción de esa semana antes de usar la app y la de la anterior, y las ampliaciones y reducidos ya usados (con chips). Va en Ajustes y en la copia. Si después se añaden jornadas de antes y la primera semana cambia, avisa de que hay que revisarlo.
+- El motor (`ContextoReglas.ajuste`): la conducción de antes deja de ser un intervalo, la semana anterior para las 90 h es exacta, y las ampliaciones y reducidos de antes cuentan; así no sale «No verificado» al empezar.
+- El fin del último semanal no se guarda aparte: el botón «Apuntar el último descanso semanal» abre «Añadir descanso», y así el motor sabe si fue normal o reducido (y su deuda).
+- Probado en el emulador con la copia real del conductor (empezó el lunes 2 nov a las 16:10): sin ajuste, la semana del 2 «entre 49 h 50 y 66 h» y «No verificado»; con 0 h antes y 40 h la semana anterior, 49 h 50 y 89 h 50 exactas, y todo «Cumple» menos el descanso semanal (falta apuntar su último semanal).
+
+### MT-61 · Copias de seguridad automáticas · M · deps: MT-17 · *(de su app, b30, 28 nov 2026)* · (con dos ideas del backlog)
+- [x] Copia automática **una vez al día** en una carpeta que el conductor elige una vez (Documentos, o una que se sincronice con su nube), como hace su app en el servidor. Se guardan las de los **últimos 14 días**; las más viejas se borran solas.
+- [x] Freno de seguridad, como en su app: si en el móvil hay **mucho menos de la mitad** de jornadas que en la última copia, no se copia (para no pisar una buena con datos perdidos) y se avisa: «Restaura la copia».
+- [x] En Ajustes → «Copia de seguridad»: «Última copia automática: …», y «Restaurar» con la lista de las copias por día y cuántas jornadas tiene cada una.
+- [x] *(antes en el backlog)* «Copiar la copia como texto» para pegarla en Telegram, notas o correo, y «Restaurar desde texto» pegándola. La tiene su app desde la b20.
+- [x] *(antes en el backlog)* Si la copia automática está apagada, recordatorio de hacer copia cada 30 días.
+- Sin permiso de internet, como hasta ahora: la copia va a una carpeta del móvil (el conductor puede sincronizarla con Google Drive u otra). Su app la guarda en un servidor porque es una página web.
+- Hecho así: el conductor elige la carpeta una vez (Ajustes → Copia de seguridad → «Elegir carpeta para la copia automática»), con el selector de carpetas de Android, y la app guarda `mi-tacografo-auto-AAAA-MM-DD.json` **al salir de la app**: una por día, y la de hoy se va actualizando con lo último que apuntó. Las de hace más de 14 días se borran solas. «Copiar ahora», «Cambiar de carpeta» y «Apagar».
+- El freno (menos de la mitad de jornadas que la última copia automática) se avisa en Ajustes y en Inicio, con «Copiar igualmente». Al restaurar una copia, el freno se mide desde lo restaurado.
+- El recordatorio sale en Inicio si hace 30 días o más de la última copia de cualquier tipo (o de la primera jornada, si nunca hizo ninguna). Con la copia automática funcionando no sale nunca; si deja de funcionar (carpeta borrada), sí.
+- Probado en el emulador con la copia real del conductor: copia de 18 jornadas en Documents, al salir se borró una de hace 19 días, la lista enseña por día cuántas jornadas tiene (y «no se puede leer» si está rota), restaurar una de la lista, y copiar como texto y restaurar pegándolo.
+
+---
+
+## E9 · Comodidad para el conductor *(revisión de la app haciendo de camionero, 29 nov 2026)*
+
+> Un agente usó la app en el emulador como un conductor que no la conoce (con prisa, de noche, con guantes). Estas tarjetas salen de lo que encontró; las capturas se quedaron en el ordenador de desarrollo.
+
+### MT-62 · Inicio y «Lo que te queda» · M · (con un **bug**)
+- [x] **Bug:** mientras descansa (sin jornada en curso), el descanso abierto no cuenta: tras 149 h en casa, Inicio decía «Descanso semanal: empezar como muy tarde el vie 27 nov» (ya pasado), «Diarios reducidos 1/3» y el informe «Plazo del semanal 199 h (límite 144 h)». Al iniciar la jornada se corrige solo. Causa: `plazoSiguienteSemanal` y los reducidos solo miran descansos cerrados. Un descanso en curso de 24 h o más cuenta ya como semanal: «Descanso semanal en curso desde …», el plazo cuenta desde él y los reducidos vuelven a 0.
+- [x] «Cuándo salir»: tras un descanso largo, «Ya puedes salir cuando quieras» en vez de desaparecer; con una hora que deja menos de 9 h, decir por qué no vale («el descanso diario mínimo es 9 h») y avisar antes de poner el despertador.
+- [x] Al pulsar «Iniciar jornada»: volver arriba, aviso corto «Jornada iniciada a las 21:14» y sin el error rojo «La hora de fin tiene que ser posterior…» antes de tocar nada. Al finalizar, «Jornada guardada: 530 km».
+- [x] El botón principal (Iniciar / Finalizar jornada) siempre a la vista, sin bajar dos pantallas; ciudad, comunidad y observaciones en un «Más datos» plegable.
+- [x] Pausas: «Iniciar pausa» deja elegir que empezó hace 0, 5, 10 o 15 min; una de menos de 1 min (pulsada por error) pregunta si se descarta.
+- Hecho así: `descansoSemanalEnCurso` (dominio): sin jornada en curso y con 24 h o más desde la última, ese descanso entra en las reglas como un semanal que acaba «ahora» (sin inventarse su deuda mientras no termine). En «Lo que te queda» sale «Descanso semanal: en curso desde el …» con lo que significa (normal o, si sale antes de 45 h, reducido) en vez de un plazo ya pasado.
+- El formulario de iniciar o finalizar va justo debajo del estado; ciudad, comunidad y observaciones en «Más datos ▾» (abierto si ya hay algo escrito). La hora automática no da error hasta que pase el minuto. Al iniciar o finalizar, la pantalla vuelve arriba y sale «Jornada iniciada a las 22:13» o «Jornada guardada: 21 km» durante 6 s.
+- Pausas: casos de uso `AdelantarPausa` y `DescartarPausa`.
+- Probado en el emulador con la copia real del conductor: con 150 h de descanso, «en curso desde el lun 23 nov 16:08», reducidos 0/3 y «Ya has descansado 150 h 04 min: puedes salir cuando quieras»; iniciar y finalizar con su aviso; la pausa pulsada por error se descarta; una salida a las 06:15 dice «No cumple» y pide confirmar el despertador. Después se restauró su copia.
+
+### MT-63 · Comodidad en toda la app · M
+- [x] **Con guantes:** todo lo que se toca, de 48 dp como mínimo (mejor 56): las opciones de «Despertar antes de salir», «Quitar», ↺, «Salida ✎» (que sea un botón), las flechas de semana en Exportar e Historial, los 0/1/2/3 del ajuste de semanas y la papelera de los gastos.
+- [x] **Teclado:** el campo que se escribe, siempre encima del teclado (en Salario, «Dieta, € por día» queda tapado), y «Siguiente» en el teclado para pasar de km a horas y minutos.
+- [x] **País:** botones grandes con sus países habituales (ES, FR, DE…) encima del campo, y que el buscador se vacíe al tocarlo.
+- [x] **Textos:** en el informe, «mínimo 9 h» en los descansos (no «límite») y la pausa «No verificado» explicada («Condujiste 7 h 26; a partir de 4 h 30 hace falta una pausa de 45 min…»); número y unidad sin partirse de línea («149 h 04 min», «9 год»).
+- [x] **Salario:** aviso arriba si no está configurado («Pon tu nómina y tu dieta ↓») y «Deshacer» al borrar un gasto.
+- [x] **Ucraniano:** un solo término para conducción («Керування», no «Водіння») y para viaje («Поїздка», no «Рейс»); fechas sin el año cuando es el actual. Junto con la revisión del conductor (MT-34).
+- Hecho así:
+  - Flechas ‹ › de Resumen, Exportar, Historial y Salario y la papelera de los gastos, de 56 dp; los chips (antelación del despertador, 0/1/2/3) de 48 dp; «Salida ✎», ↺ y «Quitar» son botones con borde de 48 dp.
+  - Teclado: `imePadding()` va ahora antes de `verticalScroll` (antes el hueco del teclado se sumaba dentro del scroll y el campo no subía) y el `NavHost` descuenta la barra de abajo (`consumeWindowInsets`). Los campos de una línea llevan «Siguiente»; las observaciones, salto de línea.
+  - País: hasta 6 botones grandes encima del campo (`PreferenciasPaises.rapidos`: recientes y luego habituales) en iniciar, finalizar y editar jornada y en el descanso. El buscador ya se vaciaba al tocarlo.
+  - Textos: «(mínimo 9 h 00 min)» en el descanso diario y «Condujiste 7 h 26 min (pausa a partir de 4 h 30 min)» con su explicación, también en el PDF. Número y unidad con espacio de no separación en todas las cadenas (ES y UK).
+  - Salario: aviso arriba con «Ponerlas en «Cómo cobras» ↓» (baja hasta allí) y «Gasto borrado · Deshacer» durante 8 s.
+  - Ucraniano: «керування» y «поїздка» (con sus declinaciones) en todas las cadenas. Fechas sin el año cuando es el actual (`FormatoFecha`), en los dos idiomas; el nombre propuesto de un viaje, que se guarda, lo sigue llevando.
+  - Sin probar en el emulador: los chips de «Cuándo salir» (con sus datos ya ha descansado más de 9 h y no salen).
+
+---
+
 ## Backlog futuro (sin planificar)
 
-- Lectura de ficheros `.DDD` de la tarjeta del conductor.
-- Widget de la jornada en curso.
+- Lectura de ficheros `.DDD` de la tarjeta del conductor y comparar con lo apuntado. *El conductor ya probó a leerlos: registro de actividades en TLV, FID 0504, por días y en UTC. Hace falta un archivo reciente que coincida con lo apuntado.*
+- Rellenar país y comunidad autónoma con la ubicación al finalizar (idea del conductor). Ojo: `Geocoder` suele necesitar internet y la app no tiene ese permiso a propósito; habría que usar una tabla de fronteras sin conexión.
+- Conexión por Bluetooth al tacógrafo VDO (idea del conductor). Investigar antes: no se sabe si admite otro cliente además de VDO Driver.
+- Widget de la jornada en curso, y botones en la notificación («Iniciar / Terminar pausa», «Finalizar jornada») para no abrir la app *(revisión del 29 nov)*.
+- Pasar de una pestaña a otra deslizando el dedo (la tiene su app, b20).
+- En Viajes, el descanso entre un viaje y el siguiente (la tiene su app, b20).
 - Art. 9 (ferri/tren) y art. 12 (excepciones) completos.
 - Multi-manning (30 h).
 - Gráficas mensuales.
-- Recordatorio de copia de seguridad cada 30 días.
+- Aviso de pausa por conducción («llevas unas 4 h 15 desde la última pausa») *(revisión del 29 nov)*. Ojo: sin los tramos de conducción solo se puede estimar.
+- Modo noche propio en la app (hoy sigue al del móvil) y pantalla encendida mientras se rellena un formulario *(revisión del 29 nov)*.
+- Recordatorio al cruzar una frontera para apuntar el país (lo pide el tacógrafo) *(revisión del 29 nov)*.
+- Ver las pausas dentro de la ficha de una jornada en Historial *(revisión del 29 nov)*.
 - Google Play (prueba cerrada).

@@ -5,11 +5,13 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -40,9 +42,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cristinachdr.mitacografo.R
 import com.cristinachdr.mitacografo.domain.model.DescansoPrevio
 import com.cristinachdr.mitacografo.domain.model.Jornada
+import com.cristinachdr.mitacografo.domain.model.ResumenViaje
 import com.cristinachdr.mitacografo.domain.model.SemanaJornadas
+import com.cristinachdr.mitacografo.domain.model.TramoViaje
 import com.cristinachdr.mitacografo.domain.model.agruparPorSemana
+import com.cristinachdr.mitacografo.domain.model.lugar
+import com.cristinachdr.mitacografo.domain.model.porViaje
 import com.cristinachdr.mitacografo.ui.FormatoHora
+import com.cristinachdr.mitacografo.ui.components.ICONO_FLECHA
+import com.cristinachdr.mitacografo.ui.components.TAMANO_FLECHA
+import com.cristinachdr.mitacografo.ui.format
 import com.cristinachdr.mitacografo.ui.formatoDiaSemana
 import com.cristinachdr.mitacografo.ui.formatoFecha
 import com.cristinachdr.mitacografo.ui.nombre
@@ -61,30 +70,20 @@ fun HistoryScreen(
     onJornada: (Long) -> Unit,
     modifier: Modifier = Modifier,
     onSemana: (LocalDate) -> Unit = {},
-    onNueva: () -> Unit = {},
     onResumen: () -> Unit = {},
     viewModel: HistorialViewModel = hiltViewModel(),
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
-    Box(modifier.fillMaxSize()) {
-        HistorialContent(
-            estado = estado,
-            onJornada = onJornada,
-            onSemana = onSemana,
-            onResumen = onResumen,
-            onAnterior = viewModel::onAnterior,
-            onSiguiente = viewModel::onSiguiente,
-        )
-        // Para pasar las jornadas que están en el tacógrafo o en la libreta pero no en la app (MT-47).
-        if (!estado.cargando) {
-            ExtendedFloatingActionButton(
-                onClick = onNueva,
-                icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                text = { Text(stringResource(R.string.accion_anadir_jornada)) },
-                modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
-            )
-        }
-    }
+    // Las jornadas pasadas se añaden desde Inicio (MT-52).
+    HistorialContent(
+        estado = estado,
+        onJornada = onJornada,
+        modifier = modifier,
+        onSemana = onSemana,
+        onResumen = onResumen,
+        onAnterior = viewModel::onAnterior,
+        onSiguiente = viewModel::onSiguiente,
+    )
 }
 
 /**
@@ -115,23 +114,62 @@ fun HistorialContent(
         SelectorSemana(semana, estado, onAnterior, onSiguiente)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            // Abajo, hueco para que el botón «Añadir jornada» no tape la última.
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             item(key = "semana-${semana.lunes}") {
                 CabeceraSemana(semana, estado.estadoSemana[semana.lunes], onInforme = { onSemana(semana.lunes) })
             }
-            items(semana.jornadas, key = { it.id }) { jornada ->
-                FilaJornada(
-                    jornada = jornada,
-                    estado = estado.estadoJornada[jornada.id],
-                    descansoPrevio = estado.descansoPrevio[jornada.id],
-                    onClick = { onJornada(jornada.id) },
-                )
+            // Con viajes, las jornadas van bajo la cabecera de su viaje, como en la app del conductor (MT-56).
+            val tramos = semana.porViaje().ifEmpty { listOf(TramoViaje(null, semana.jornadas)) }
+            val conCabeceras = tramos.any { it.viajeId != null }
+            tramos.forEach { tramo ->
+                if (conCabeceras) {
+                    item(key = "viaje-${tramo.viajeId}-${tramo.jornadas.first().id}") {
+                        CabeceraViaje(tramo.viajeId?.let { estado.viajes[it] })
+                    }
+                }
+                items(tramo.jornadas, key = { it.id }) { jornada ->
+                    FilaJornada(
+                        jornada = jornada,
+                        estado = estado.estadoJornada[jornada.id],
+                        descansoPrevio = estado.descansoPrevio[jornada.id],
+                        onClick = { onJornada(jornada.id) },
+                    )
+                }
             }
         }
     }
+}
+
+/** «Viaje del 13 nov · 13 nov → 19 nov · 4.707 km», o «Fuera de viaje» (MT-56). */
+@Composable
+private fun CabeceraViaje(
+    viaje: ResumenViaje?,
+    modifier: Modifier = Modifier,
+) {
+    val texto =
+        if (viaje == null) {
+            stringResource(R.string.historial_fuera_de_viaje)
+        } else {
+            val inicio =
+                viaje.viaje.inicio
+                    .atZone(viaje.viaje.zonaInicio)
+                    .format(formatoFecha())
+            val fin =
+                viaje.viaje.fin
+                    ?.atZone(viaje.viaje.zonaFin ?: viaje.viaje.zonaInicio)
+                    ?.format(formatoFecha())
+                    ?: stringResource(R.string.historial_viaje_en_curso)
+            stringResource(R.string.historial_cabecera_viaje, viaje.viaje.nombre, inicio, fin, textoKm(viaje.km))
+        }
+    Text(
+        texto,
+        style = MaterialTheme.typography.titleSmall,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.secondary,
+        modifier = modifier.padding(top = 8.dp),
+    )
 }
 
 /**
@@ -144,11 +182,14 @@ private fun Totales(
     onResumen: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
+    // Si el botón no cabe al lado (pantalla estrecha o letra grande), baja a otra línea en vez de aplastar los totales.
+    FlowRow(
         modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.padding(end = 8.dp)) {
             Text(
                 stringResource(R.string.historial_total_titulo),
                 style = MaterialTheme.typography.bodyMedium,
@@ -183,10 +224,11 @@ private fun SelectorSemana(
         Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = onAnterior, enabled = estado.hayAnterior) {
+        IconButton(onClick = onAnterior, enabled = estado.hayAnterior, modifier = Modifier.size(TAMANO_FLECHA)) {
             Icon(
                 Icons.AutoMirrored.Filled.KeyboardArrowLeft,
                 contentDescription = stringResource(R.string.resumen_anterior),
+                modifier = Modifier.size(ICONO_FLECHA),
             )
         }
         Text(
@@ -201,10 +243,11 @@ private fun SelectorSemana(
             textAlign = TextAlign.Center,
             modifier = Modifier.weight(1f),
         )
-        IconButton(onClick = onSiguiente, enabled = estado.haySiguiente) {
+        IconButton(onClick = onSiguiente, enabled = estado.haySiguiente, modifier = Modifier.size(TAMANO_FLECHA)) {
             Icon(
                 Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = stringResource(R.string.resumen_siguiente),
+                modifier = Modifier.size(ICONO_FLECHA),
             )
         }
     }
@@ -308,7 +351,12 @@ private fun FilaJornada(
             }
             // Conducción y descanso juntos (MT-46): lo que descansó desde la jornada anterior.
             descansoPrevio?.let { TextoDescansoPrevio(it) }
-            val paises = listOfNotNull(jornada.paisInicio, jornada.paisFin).distinct().joinToString(" → ")
+            val paises =
+                listOfNotNull(
+                    lugar(jornada.paisInicio, jornada.regionInicio),
+                    lugar(jornada.paisFin, jornada.regionFin),
+                ).distinct()
+                    .joinToString(" → ")
             if (paises.isNotEmpty()) {
                 Text(
                     paises,

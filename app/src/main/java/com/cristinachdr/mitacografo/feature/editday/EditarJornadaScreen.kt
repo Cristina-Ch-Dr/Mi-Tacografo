@@ -34,9 +34,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cristinachdr.mitacografo.R
 import com.cristinachdr.mitacografo.domain.model.Jornada
 import com.cristinachdr.mitacografo.ui.components.BigButton
+import com.cristinachdr.mitacografo.ui.components.CampoAntesMedianoche
 import com.cristinachdr.mitacografo.ui.components.CampoFechaHora
 import com.cristinachdr.mitacografo.ui.components.CampoNumero
 import com.cristinachdr.mitacografo.ui.components.CampoPais
+import com.cristinachdr.mitacografo.ui.components.CampoRegion
 import com.cristinachdr.mitacografo.ui.components.CampoTexto
 import com.cristinachdr.mitacografo.ui.components.ListaErrores
 import com.cristinachdr.mitacografo.ui.textoDuracion
@@ -62,13 +64,17 @@ fun EditarJornadaScreen(
                 onInicio = viewModel::onInicio,
                 onKmInicio = viewModel::onKmInicio,
                 onPaisInicio = viewModel::onPaisInicio,
+                onRegionInicio = viewModel::onRegionInicio,
                 onCiudadInicio = viewModel::onCiudadInicio,
                 onFin = viewModel::onFin,
                 onKmFin = viewModel::onKmFin,
                 onPaisFin = viewModel::onPaisFin,
+                onRegionFin = viewModel::onRegionFin,
                 onCiudadFin = viewModel::onCiudadFin,
                 onConduccionHoras = viewModel::onConduccionHoras,
                 onConduccionMinutos = viewModel::onConduccionMinutos,
+                onAntesHoras = viewModel::onAntesHoras,
+                onAntesMinutos = viewModel::onAntesMinutos,
                 onObservaciones = viewModel::onObservaciones,
                 onGuardar = viewModel::onGuardar,
                 onPedirBorrar = viewModel::onPedirBorrar,
@@ -82,13 +88,17 @@ data class AccionesEditar(
     val onInicio: (LocalDateTime) -> Unit = {},
     val onKmInicio: (String) -> Unit = {},
     val onPaisInicio: (String) -> Unit = {},
+    val onRegionInicio: (String) -> Unit = {},
     val onCiudadInicio: (String) -> Unit = {},
     val onFin: (LocalDateTime) -> Unit = {},
     val onKmFin: (String) -> Unit = {},
     val onPaisFin: (String) -> Unit = {},
+    val onRegionFin: (String) -> Unit = {},
     val onCiudadFin: (String) -> Unit = {},
     val onConduccionHoras: (String) -> Unit = {},
     val onConduccionMinutos: (String) -> Unit = {},
+    val onAntesHoras: (String) -> Unit = {},
+    val onAntesMinutos: (String) -> Unit = {},
     val onObservaciones: (String) -> Unit = {},
     val onGuardar: () -> Unit = {},
     val onPedirBorrar: () -> Unit = {},
@@ -106,8 +116,8 @@ fun EditarJornadaContent(
         modifier =
             modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
                 .imePadding()
+                .verticalScroll(rememberScrollState())
                 .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -137,7 +147,9 @@ fun EditarJornadaContent(
             onCambio = acciones.onPaisInicio,
             etiqueta = stringResource(R.string.campo_pais),
             preferencias = estado.paises,
+            rapidos = true,
         )
+        CampoRegion(pais = estado.paisInicio, valor = estado.regionInicio, onCambio = acciones.onRegionInicio)
         CampoTexto(estado.ciudadInicio, acciones.onCiudadInicio, stringResource(R.string.campo_ciudad))
 
         val fin = estado.fin
@@ -156,7 +168,9 @@ fun EditarJornadaContent(
                 onCambio = acciones.onPaisFin,
                 etiqueta = stringResource(R.string.campo_pais),
                 preferencias = estado.paises,
+                rapidos = true,
             )
+            CampoRegion(pais = estado.paisFin, valor = estado.regionFin, onCambio = acciones.onRegionFin)
             CampoTexto(estado.ciudadFin, acciones.onCiudadFin, stringResource(R.string.campo_ciudad))
 
             Text(stringResource(R.string.campo_conduccion), style = MaterialTheme.typography.titleMedium)
@@ -173,6 +187,16 @@ fun EditarJornadaContent(
                     etiqueta = stringResource(R.string.campo_minutos),
                     error = estado.errorMinutos,
                     modifier = Modifier.weight(1f),
+                )
+            }
+            estado.medianoche?.let { medianoche ->
+                CampoAntesMedianoche(
+                    medianoche = medianoche,
+                    horas = estado.antesHoras,
+                    minutos = estado.antesMinutos,
+                    onHoras = acciones.onAntesHoras,
+                    onMinutos = acciones.onAntesMinutos,
+                    errorMinutos = estado.errorMinutosAntes,
                 )
             }
             Resumen(estado)

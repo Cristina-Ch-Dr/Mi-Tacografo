@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -13,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Done
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,11 +31,15 @@ import com.cristinachdr.mitacografo.R
 import com.cristinachdr.mitacografo.domain.model.Jornada
 import com.cristinachdr.mitacografo.ui.FormatoHora
 import com.cristinachdr.mitacografo.ui.components.BigButton
+import com.cristinachdr.mitacografo.ui.components.CampoAntesMedianoche
 import com.cristinachdr.mitacografo.ui.components.CampoFechaHora
 import com.cristinachdr.mitacografo.ui.components.CampoNumero
 import com.cristinachdr.mitacografo.ui.components.CampoPais
+import com.cristinachdr.mitacografo.ui.components.CampoRegion
 import com.cristinachdr.mitacografo.ui.components.CampoTexto
 import com.cristinachdr.mitacografo.ui.components.ListaErrores
+import com.cristinachdr.mitacografo.ui.components.MasDatos
+import com.cristinachdr.mitacografo.ui.format
 import com.cristinachdr.mitacografo.ui.formatoFecha
 import com.cristinachdr.mitacografo.ui.textoDuracion
 import com.cristinachdr.mitacografo.ui.textoKm
@@ -48,7 +54,11 @@ data class AccionesFinalizar(
     val onKm: (String) -> Unit = {},
     val onConduccionHoras: (String) -> Unit = {},
     val onConduccionMinutos: (String) -> Unit = {},
+    val onApuntarConduccion: () -> Unit = {},
+    val onAntesHoras: (String) -> Unit = {},
+    val onAntesMinutos: (String) -> Unit = {},
     val onPais: (String) -> Unit = {},
+    val onRegion: (String) -> Unit = {},
     val onCiudad: (String) -> Unit = {},
     val onObservaciones: (String) -> Unit = {},
     val onFinalizar: () -> Unit = {},
@@ -67,8 +77,8 @@ fun FinalizarJornadaContent(
             if (enPantallaPropia) {
                 modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
                     .imePadding()
+                    .verticalScroll(rememberScrollState())
                     .padding(16.dp)
             } else {
                 modifier.fillMaxWidth()
@@ -130,6 +140,17 @@ fun FinalizarJornadaContent(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        ApuntarConduccionAhora(estado, acciones.onApuntarConduccion)
+        estado.medianoche?.let { medianoche ->
+            CampoAntesMedianoche(
+                medianoche = medianoche,
+                horas = estado.antesHoras,
+                minutos = estado.antesMinutos,
+                onHoras = acciones.onAntesHoras,
+                onMinutos = acciones.onAntesMinutos,
+                errorMinutos = estado.errorMinutosAntes,
+            )
+        }
 
         ResumenEnVivo(kmRecorridos = estado.kmRecorridos, duracion = estado.duracion)
 
@@ -138,24 +159,59 @@ fun FinalizarJornadaContent(
             onCambio = acciones.onPais,
             etiqueta = stringResource(R.string.campo_pais),
             preferencias = estado.paises,
+            rapidos = true,
         )
-        CampoTexto(
-            valor = estado.ciudad,
-            onCambio = acciones.onCiudad,
-            etiqueta = stringResource(R.string.campo_ciudad),
-        )
-        CampoTexto(
-            valor = estado.observaciones,
-            onCambio = acciones.onObservaciones,
-            etiqueta = stringResource(R.string.campo_observaciones),
-            unaLinea = false,
-        )
-        ListaErrores(estado.errores)
+        // Lo de cada día arriba; lo demás, plegado (MT-62).
+        MasDatos(
+            abierto = estado.ciudad.isNotBlank() || estado.observaciones.isNotBlank() || estado.region.isNotBlank(),
+        ) {
+            CampoRegion(pais = estado.pais, valor = estado.region, onCambio = acciones.onRegion)
+            CampoTexto(
+                valor = estado.ciudad,
+                onCambio = acciones.onCiudad,
+                etiqueta = stringResource(R.string.campo_ciudad),
+            )
+            CampoTexto(
+                valor = estado.observaciones,
+                onCambio = acciones.onObservaciones,
+                etiqueta = stringResource(R.string.campo_observaciones),
+                unaLinea = false,
+            )
+        }
+        ListaErrores(estado.erroresVisibles)
         BigButton(
             text = stringResource(R.string.accion_finalizar_jornada),
             onClick = acciones.onFinalizar,
             enabled = estado.puedeGuardar,
             icon = Icons.Filled.Done,
+        )
+    }
+}
+
+/**
+ * «Apuntar la conducción de ahora» (MT-53): con la jornada en curso, guarda lo que marca el tacógrafo
+ * sin finalizarla. Así «Lo que te queda» cuenta con ello. Debajo, cuándo se apuntó por última vez.
+ */
+@Composable
+private fun ApuntarConduccionAhora(
+    estado: FinalizarJornadaUiState,
+    onApuntar: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        OutlinedButton(
+            onClick = onApuntar,
+            enabled = estado.puedeApuntar,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        ) {
+            Text(stringResource(R.string.accion_apuntar_conduccion))
+        }
+        Text(
+            estado.conduccionApuntadaEn?.let {
+                stringResource(R.string.conduccion_apuntada_a_las, it.format(FormatoHora))
+            } ?: stringResource(R.string.apuntar_conduccion_ayuda),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

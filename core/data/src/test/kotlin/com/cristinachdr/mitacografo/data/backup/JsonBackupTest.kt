@@ -2,19 +2,25 @@ package com.cristinachdr.mitacografo.data.backup
 
 import com.cristinachdr.mitacografo.domain.model.Ajustes
 import com.cristinachdr.mitacografo.domain.model.AvisoConfig
+import com.cristinachdr.mitacografo.domain.model.ConfigSalario
 import com.cristinachdr.mitacografo.domain.model.Continente
 import com.cristinachdr.mitacografo.domain.model.CopiaInvalidaException
 import com.cristinachdr.mitacografo.domain.model.CopiaSeguridad
 import com.cristinachdr.mitacografo.domain.model.Descanso
 import com.cristinachdr.mitacografo.domain.model.ErrorCopia
+import com.cristinachdr.mitacografo.domain.model.Gasto
 import com.cristinachdr.mitacografo.domain.model.Jornada
+import com.cristinachdr.mitacografo.domain.model.ModoCobro
 import com.cristinachdr.mitacografo.domain.model.TipoDescanso
 import com.cristinachdr.mitacografo.domain.model.Viaje
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.math.BigDecimal
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 
@@ -42,16 +48,25 @@ class JsonBackupTest {
                         kmInicio = 245_310,
                         paisInicio = "ES",
                         ciudadInicio = "Ciudad A",
+                        regionInicio = "AN",
                         fin = hora(2, 18, kyiv),
                         zonaFin = kyiv,
                         kmFin = 245_872,
                         paisFin = "UA",
                         ciudadFin = "Ciudad B",
                         conduccionTacografo = Duration.ofMinutes(525),
+                        conduccionAntesMedianoche = Duration.ofMinutes(232),
                         viajeId = 3,
                         observaciones = "Nota con \"comillas\" y ñ",
                     ),
-                    Jornada(id = 2, inicio = hora(3, 6), zonaInicio = madrid, kmInicio = 245_872),
+                    Jornada(
+                        id = 2,
+                        inicio = hora(3, 6),
+                        zonaInicio = madrid,
+                        kmInicio = 245_872,
+                        conduccionTacografo = Duration.ofMinutes(190),
+                        conduccionApuntadaEn = hora(3, 11),
+                    ),
                 ),
             ajustes =
                 Ajustes(
@@ -66,6 +81,22 @@ class JsonBackupTest {
                     zonaReferencia = madrid,
                     paisesHabituales = setOf("DE", "FR"),
                     continentes = setOf(Continente.EUROPA),
+                    salario =
+                        ConfigSalario(
+                            diaInicio = 15,
+                            modo = ModoCobro.DIETA_Y_KM,
+                            nomina = BigDecimal("1200.00"),
+                            porKm = BigDecimal("0.045"),
+                            porDia = BigDecimal("60"),
+                        ),
+                    ajusteSemanas =
+                        com.cristinachdr.mitacografo.domain.model.AjusteSemanas(
+                            semana = LocalDate.of(2026, 11, 2),
+                            conduccionSemana = Duration.ofMinutes(1620),
+                            conduccionSemanaAnterior = Duration.ofHours(50),
+                            ampliaciones = 1,
+                            reducidos = 2,
+                        ),
                 ),
             descansos =
                 listOf(
@@ -90,6 +121,15 @@ class JsonBackupTest {
                         zonaInicio = madrid,
                         fin = hora(3, 19, kyiv),
                         zonaFin = kyiv,
+                    ),
+                ),
+            gastos =
+                listOf(
+                    Gasto(
+                        id = 4,
+                        fecha = LocalDate.of(2026, 11, 2),
+                        descripcion = "Parking",
+                        importe = BigDecimal("12.50"),
                     ),
                 ),
         )
@@ -121,6 +161,29 @@ class JsonBackupTest {
     }
 
     @Test
+    fun `en una copia antigua, la comunidad apuntada en Ciudad pasa a su campo`() {
+        val texto =
+            """
+            {
+              "app": "mi-tacografo",
+              "version": 1,
+              "creada": "2026-11-23T19:00:00Z",
+              "jornadas": [
+                { "id": 1, "inicio": "2026-11-22T08:43:00Z", "zonaInicio": "Europe/Madrid", "kmInicio": 100,
+                  "paisInicio": "ES", "ciudadInicio": "NA", "fin": "2026-11-22T19:07:00Z",
+                  "zonaFin": "Europe/Paris", "kmFin": 819, "paisFin": "FR", "ciudadFin": "Lyon" }
+              ]
+            }
+            """.trimIndent()
+
+        val jornada = backup.decodificar(texto).jornadas.single()
+
+        assertEquals("NA", jornada.regionInicio)
+        assertNull(jornada.ciudadInicio)
+        assertEquals("Lyon", jornada.ciudadFin)
+    }
+
+    @Test
     fun `una copia de la version 1 escrita a mano se sigue leyendo`() {
         // Si un cambio rompe este test, las copias que ya tiene el conductor dejarían de valer.
         val texto =
@@ -142,6 +205,10 @@ class JsonBackupTest {
 
         assertEquals(500, leida.jornadas.single().kmRecorridos)
         assertEquals(Duration.ofHours(9), leida.jornadas.single().conduccionTacografo)
+        // Las de antes de MT-53 no traen la conducción «hasta ahora» ni la de antes de medianoche.
+        assertNull(leida.jornadas.single().conduccionApuntadaEn)
+        assertNull(leida.jornadas.single().conduccionAntesMedianoche)
+        assertNull(leida.jornadas.single().regionInicio) // y las de antes de MT-55, sin comunidad
         assertEquals(Ajustes(paisEmpresa = "ES"), leida.ajustes)
         // Las copias de antes de MT-20 no traen descansos.
         assertEquals(emptyList<Descanso>(), leida.descansos)
