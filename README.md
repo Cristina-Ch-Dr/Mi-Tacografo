@@ -1,7 +1,7 @@
 # Mi Tacógrafo
 
 [![CI](https://github.com/Cristina-Ch-Dr/Mi-Tacografo/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Cristina-Ch-Dr/Mi-Tacografo/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/Cristina-Ch-Dr/Mi-Tacografo)](https://github.com/Cristina-Ch-Dr/Mi-Tacografo/releases)
+[![Release](https://img.shields.io/github/v/release/Cristina-Ch-Dr/Mi-Tacografo?include_prereleases&label=versi%C3%B3n)](https://github.com/Cristina-Ch-Dr/Mi-Tacografo/releases)
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 
 App Android **sin conexión** que sustituye la libreta de papel de un conductor profesional de camión. Apunta las jornadas, los kilómetros, la conducción y los descansos, avisa antes de pasarse de horas y comprueba todo contra el **Reglamento (CE) 561/2006** sobre tiempos de conducción y descanso.
